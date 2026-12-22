@@ -1,0 +1,20 @@
+# 火花教育用户端
+
+[用户首页](http://localhost:5173/) 提供学生选课、搜索和收藏功能。[教师工作台](http://localhost:5173/teaching) 支持提交课程并查看审核结果。本项目独立运行，没有管理端入口或路由。收藏保存在浏览器内，登录仍为占位页。
+
+使用 Node.js 24 和 pnpm 11，在本项目目录执行以下命令。
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+运行 `pnpm build` 执行类型检查并生成独立的 `dist/`，运行 `pnpm preview` 预览。部署时将本站的前端路由回退到本站 `index.html`，单独代理 `/api` 到正式网关。
+
+## 本地联调
+
+开发和预览模式下，`demoApi.ts` 仅接受本机演示请求。两个项目使用相同的 Node 用户主目录下的 `.spark-education-demo.sqlite` 共享示例课程，刷新或重新聚焦页面可看到新记录。可以通过环境变量 `SPARK_DEMO_DB` 指定数据库文件。旧版浏览器中的示例提交不会自动导入。
+
+启动前设置 `$env:SPARK_DEMO = '0'` 可关闭演示接口，改用网关。生产构建不包含演示服务。
+
+用户端通过 `GET /api/course/submissions` 读取课程记录，通过同路径 POST 提交课程。本地所有人共享示例记录，正式服务需按账号隔离教师记录并向学生返回已发布课程。
