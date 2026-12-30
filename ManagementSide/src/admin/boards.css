@@ -1,0 +1,67 @@
+.workspace-body { display: grid; grid-template-columns: minmax(0,1fr) clamp(246px,24vw,360px); gap: clamp(16px,2vw,36px); }
+.boards section + section { margin-top: 32px; }
+.section-head { flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.filters { margin-left: auto; gap: 5px; flex-wrap: wrap; }
+.filters button { background: var(--tile); border: 1px solid var(--line); font-size: 12px; border-radius: 24px; padding: 6px 13px; }
+.filters button[aria-pressed=true] { background: var(--accent); color: white; border-color: var(--accent); }
+.sessions { display: grid; gap: 12px; }
+.lesson { flex-direction: column; align-items: flex-start; text-align: left; border-radius: 18px; padding: 16px; background: var(--tile); border: 1px solid var(--line); }
+.lesson:hover { box-shadow: 0 5px 18px #311e1112; border-color: #ffad73; color: #111; }
+.sessions { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.lesson { min-width: 0; justify-content: flex-start; gap: 8px; }
+.lesson.chosen { background: var(--accent); color: #fff; border-color: transparent; }
+.lesson span { gap: 6px; font-size: 12px; }
+.lesson > span { width: 100%; }
+.lesson span:first-child > svg:last-child { margin-left: auto; }
+.lesson b { font-size: 15px; margin-top: 4px; }
+.lesson > span:last-child { margin-top: auto; padding-top: 10px; border-top: 1px solid #20140718; }
+.lesson i { width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
+.lesson span span { margin-left: auto; }
+.inspector { display: flex; flex-direction: column; gap: 12px; }
+.cover { position: relative; isolation: isolate; overflow: hidden; border-radius: 22px; background: #fbdec2; min-height: 194px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; color: white; }
+.cover > svg { position: absolute; width: 122%; top: 47%; left: 50%; transform: translate(-50%, -50%); z-index: -2; }
+.cover::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 42%,#0e0909c9); }
+.cover span { background: #19141099; border-radius: 30px; padding: 5px 12px; font-size: 12px; }
+.notes { flex: 1; background: #2c211dc9; color: white; padding: 22px; border-radius: 22px; }
+.notes h2, .notes p, .teacher { gap: 12px; }
+.notes h2 svg { color: var(--amber); }
+.teacher { margin: 22px 0; }
+.teacher .portrait { width: 44px; }
+.teacher small { display: block; color: #bababa; }
+.notes p { font-size: 13px; margin-block: 10px; color: #ddd; }
+.notes a { width: 100%; padding: 14px; border-radius: 14px; background: #242424; margin-top: 10px; gap: 10px; }
+.notes a:first-of-type { margin-top: 22px; }
+.notes a:hover { background: #353535; color: white; }
+.notes a svg:first-child { color: var(--amber); }
+.notes a b { margin-left: auto; }
+.admin .search { margin-left: auto; gap: 8px; border: 1px solid var(--line); border-radius: 20px; background: var(--tile); padding: 7px 12px; }
+.admin input { width: min(40vw,190px); }
+.admin .course-row { background: var(--tile); border-radius: 16px; margin-block: 12px; padding: 18px; }
+@media (min-width: 1031px) and (max-height: 880px) {
+  .boards section + section { margin-top: 22px; }
+  .lesson { padding: 12px; gap: 6px; }
+  .section-head { margin-bottom: 12px; }
+}
+@media (max-width: 1260px) {
+  .sessions { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 1030px) {
+  .workspace-body { grid-template-columns: 1fr; }
+  .inspector { display: grid; grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 800px) {
+  .section-head { gap: 8px; }
+  .filters { width: 100%; }
+  .filters button { padding: 5px 9px; }
+  .inspector { grid-template-columns: 1fr; }
+  .cover > svg { width: min(100%,480px); }
+}
+@media (max-width: 580px) {
+  .sessions { grid-template-columns: 1fr; }
+  .lesson { display: grid; grid-template-columns: 1fr auto; padding: 12px; gap: 6px; }
+  .lesson b { grid-column: 1/-1; grid-row: 1; margin: 0; }
+  .lesson .portrait { width: 23px; }
+  .lesson span:first-child > svg:last-child { display: none; }
+  .lesson > span:last-child { grid-column: 1/-1; padding-top: 6px; }
+  .sessions { gap: 8px; }
+}

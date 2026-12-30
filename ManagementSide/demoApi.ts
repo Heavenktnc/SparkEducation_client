@@ -1,22 +1,8 @@
 import { randomBytes } from 'node:crypto'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import type { Connect, Plugin } from 'vite'
-
-// 密码文件位于项目外，避免经 Vite 静态资源或版本库公开。
-function localPassword() {
-  if (process.env.SPARK_ADMIN_PASSWORD) return process.env.SPARK_ADMIN_PASSWORD
-  const file = join(homedir(), '.spark-education-admin.txt')
-  if (!existsSync(file)) {
-    writeFileSync(file, randomBytes(12).toString('base64url'), { flag: 'wx', mode: 0o600 })
-  }
-  const password = readFileSync(file, 'utf8').trim()
-  if (!password) throw new Error('本地演示密码文件为空，请检查 ' + file)
-  console.info('本地演示账号 admin，密码文件', file)
-  return password
-}
 
 // 仅限本机 Vite 开发与预览。两个项目各自运行，通过 SQLite 共享示例课程。
 function install(server: { middlewares: Connect.Server }) {
@@ -25,7 +11,7 @@ function install(server: { middlewares: Connect.Server }) {
   db.exec(`CREATE TABLE IF NOT EXISTS submissions (
     id TEXT PRIMARY KEY, title TEXT, topic TEXT, lessons INTEGER, level TEXT, status TEXT
   )`)
-  const password = localPassword()
+  const password = process.env.SPARK_ADMIN_PASSWORD || 'admin'
   const sessions = new Map<string, number>()
 
   server.middlewares.use(async (req, res, next) => {
@@ -52,9 +38,7 @@ function install(server: { middlewares: Connect.Server }) {
       const now = Date.now()
       for (const [id, expiry] of sessions) if (expiry <= now) sessions.delete(id)
       if (path === '/api/admin/login' && req.method === 'POST') {
-        if (input.username !== 'admin' || input.password !== password) return reply(401, null, process.env.SPARK_ADMIN_PASSWORD
-          ? '账号或密码错误，请检查本地配置的演示密码。'
-          : '账号或密码错误。演示账号为 admin，密码见用户主目录下的 .spark-education-admin.txt。')
+        if (input.username !== 'admin' || input.password !== password) return reply(401, null, '账号或密码错误，请重新输入。')
         const accessToken = randomBytes(32).toString('hex')
         sessions.set(accessToken, now + 2 * 3600_000)
         return reply(200, { accessToken })

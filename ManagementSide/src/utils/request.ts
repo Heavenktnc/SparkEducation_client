@@ -1,5 +1,5 @@
 import axios, { type AxiosRequestConfig } from 'axios'
-import { ElMessage } from 'element-plus'
+import { notify } from '@/utils/notify'
 import { getToken } from './auth'
 import { useUserStore } from '@/stores/user'
 
@@ -39,7 +39,7 @@ export async function request<T>(config: AxiosRequestConfig, silent = false): Pr
     return result.data
   } catch (error) {
     if (axios.isAxiosError(error) && error.response?.status === 401) expireSession()
-    if (!silent) ElMessage.error(error instanceof Error ? error.message : '请求失败')
+    if (!silent) notify.error(error instanceof Error ? error.message : '请求失败')
     throw error
   }
 }

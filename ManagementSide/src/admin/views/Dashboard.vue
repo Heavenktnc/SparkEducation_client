@@ -4,15 +4,15 @@ import { useRoute } from 'vue-router'
 import { ArrowUpRight, BookOpen, CalendarDays, ChevronRight, Clock3, ClipboardCheck, Search, Sparkles } from 'lucide-vue-next'
 import { useCourses } from '@/stores/courses'
 import Portrait from '../Portrait.vue'
-import { lessons } from '../workspace'
+import { loadSchedule } from '../mockUsers'
 import DuskLandscape from './DuskLandscape.vue'
 
 const { published, pending, submissions } = useCourses()
 const route = useRoute()
-const home = computed(() => route.path === '/')
-const topic = ref('全部')
+
+const lessons = loadSchedule()
 const status = ref('全部')
-const query = ref('')
+const query = ref(String(route.query.q ?? ''))
 const selected = ref(lessons[0])
 const inspector = ref<HTMLElement>()
 function selectLesson(item: typeof lessons[number]) {
@@ -25,12 +25,10 @@ function selectLesson(item: typeof lessons[number]) {
 const now = ref(new Date())
 const timer = window.setInterval(() => { now.value = new Date() }, 60000)
 onUnmounted(() => clearInterval(timer))
-watch(() => route.path, () => {
-  topic.value = status.value = '全部'
-  query.value = ''
+watch(() => route.fullPath, () => {
+  status.value = '全部'
+  query.value = String(route.query.q ?? '')
 })
-const topics = ['全部', ...new Set(lessons.map(item => item.topic))]
-const teachers = computed(() => lessons.filter(item => topic.value === '全部' || item.topic === topic.value))
 const sessions = computed(() => lessons.map(item => {
   const [hour, minute] = item.time.split(':').map(Number)
   const elapsed = (now.value.getHours() - hour) * 60 + now.value.getMinutes() - minute
@@ -45,7 +43,8 @@ const catalog = computed(() => published.value.filter(course =>
   <div class="workspace">
     <div class="overview">
       <h1>{{ route.meta.title }}</h1>
-      <RouterLink class="review-link" to="/courses">课程审核 <ArrowUpRight :size="15" /></RouterLink>
+      <RouterLink v-if="route.path === '/schedule'" class="review-link" to="/teachers">教师管理 <ArrowUpRight :size="15" /></RouterLink>
+      <RouterLink v-else class="review-link" to="/courses">课程审核 <ArrowUpRight :size="15" /></RouterLink>
       <div class="stats">
         <RouterLink to="/catalog"><strong>{{ published.length }}</strong>已发布</RouterLink>
         <RouterLink to="/courses"><strong>{{ submissions.length }}</strong>已提交</RouterLink>
@@ -55,25 +54,7 @@ const catalog = computed(() => published.value.filter(course =>
 
     <div class="workspace-body">
       <div class="boards">
-        <section v-if="home || route.path === '/teachers'">
-          <div class="section-head">
-            <h2>教师名录</h2><small>示例</small>
-            <div class="filters">
-              <button v-for="name in topics" :key="name" :aria-pressed="topic === name" @click="topic = name">{{ name }}</button>
-            </div>
-          </div>
-          <div class="teachers">
-            <button v-for="item in teachers" :key="item.teacher" :class="{ chosen: selected.index === item.index }"
-              @click="selectLesson(item)" :aria-pressed="selected.index === item.index" :aria-label="'查看' + item.teacher + '的课程'">
-              <Portrait :index="item.index" :color="item.color" />
-              <b>{{ item.teacher }}</b>
-              <small>{{ item.topic }}</small>
-              <ArrowUpRight :size="15" />
-            </button>
-          </div>
-        </section>
-
-        <section v-if="home || route.path === '/schedule'">
+        <section v-if="route.path === '/schedule'">
           <div class="section-head">
             <h2>今日课表</h2><small>示例</small>
             <div class="filters">

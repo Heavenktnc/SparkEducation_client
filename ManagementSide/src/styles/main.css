@@ -1,14 +1,23 @@
 :root {
-  --brand: #d9483b;
-  --warm: linear-gradient(135deg, #d9483b, #ea6a47);
+  --spark: #ff6b35;
+  --flame: #ef4438;
+  --amber: #ffb547;
+  --cream: #fff8f3;
+  --charcoal: #272422;
+  --brand: #ac360e;
+  --accent: #c74414;
+  --action: linear-gradient(115deg, #b93913, #d34818);
+  --highlight: #ffe5d5;
+  --chart: #ee5a27;
   --ink: #181316;
   --muted: #746f71;
   --line: #eae4e4;
   --el-color-primary: var(--brand);
-  --el-color-primary-light-3: #eb705e;
-  --el-color-primary-dark-2: #bf382e;
+  --el-color-primary-light-3: var(--spark);
+  --el-color-primary-dark-2: #952c0b;
+  accent-color: var(--accent);
   color: var(--ink);
-  background: #faf9f8;
+  background: var(--cream);
   font: 16px/1.6 "PingFang SC", "Microsoft YaHei", sans-serif;
   font-variant-numeric: tabular-nums;
 }
@@ -21,7 +30,7 @@ button { cursor: pointer; display: inline-flex; align-items: center; justify-con
 a:hover, button:hover, button[aria-pressed=true] { color: var(--brand); }
 .brand { font-weight: 800; font-size: 22px; letter-spacing: .02em; white-space: nowrap; }
 .hero p, .empty p { color: #756763; }
-.primary { margin-top: 28px; padding: 11px 23px; gap: 14px; color: white; border-radius: 10px; background: var(--warm); font-size: 15px; font-weight: 600; }
+.primary { margin-top: 28px; padding: 11px 23px; gap: 14px; color: white; border-radius: 10px; background: var(--action); font-size: 15px; font-weight: 600; }
 .primary:hover { color: white; filter: brightness(.94); }
 .note, footer { color: var(--muted); font-size: 13px; }
 .note { margin-top: 18px; }

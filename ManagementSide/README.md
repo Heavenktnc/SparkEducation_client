@@ -1,6 +1,6 @@
 # 火花教育平台管理端
 
-唯一公开页面为 [管理员登录](http://localhost:5174/login)。本地演示账号为 `admin`，首次启动时随机生成密码并保存到用户主目录下的 `.spark-education-admin.txt`。重启后密码保留，会话失效。也可在启动前通过进程环境变量 `SPARK_ADMIN_PASSWORD` 指定本地密码，请勿使用生产凭据。会话有效期为两小时。
+唯一公开页面为 [管理员登录](http://localhost:5174/login)。本地演示账号和默认密码均为 `admin`。重启后会话失效。也可在启动前通过进程环境变量 `SPARK_ADMIN_PASSWORD` 指定本地密码，请勿使用生产凭据。会话有效期为两小时。
 
 使用 Node.js 24 和 pnpm 11，在本项目目录执行以下命令。
 

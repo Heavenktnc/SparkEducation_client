@@ -49,11 +49,18 @@ const useCourseStore = defineStore('courses', () => {
 
 export function useCourses() {
   const store = useCourseStore()
+  return { ...storeToRefs(store), review: store.review }
+}
+
+export function useCourseSync() {
+  const store = useCourseStore()
   const refresh = () => void store.refresh()
   onMounted(() => {
     refresh()
     window.addEventListener('focus', refresh)
   })
-  onUnmounted(() => window.removeEventListener('focus', refresh))
-  return { ...storeToRefs(store), review: store.review }
+  onUnmounted(() => {
+    window.removeEventListener('focus', refresh)
+    store.submissions = []
+  })
 }

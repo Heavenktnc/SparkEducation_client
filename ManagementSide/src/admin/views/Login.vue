@@ -2,7 +2,7 @@
 import { nextTick, ref, type Component } from 'vue'
 import { isAxiosError } from 'axios'
 import { useRouter } from 'vue-router'
-import { ArrowLeft, ArrowRight, ScanLine, Eye, EyeOff, LoaderCircle } from 'lucide-vue-next'
+import { AlertCircle, ArrowLeft, ArrowRight, ScanLine, Eye, EyeOff, LoaderCircle } from 'lucide-vue-next'
 import '@fontsource-variable/inter/index.css'
 import WeChatIcon from '@/components/WeChatIcon.vue'
 import Brand from '@/components/Brand.vue'
@@ -103,7 +103,7 @@ async function login() {
               <component :is="visible ? EyeOff : Eye" :size="19" :stroke-width="1.6" />
             </button>
           </div>
-          <p v-if="error" role="alert">{{ error }}</p>
+          <p v-if="error" class="glass-error" role="alert"><AlertCircle aria-hidden="true" />{{ error }}</p>
           <button type="submit" :disabled="busy">
             {{ busy ? '正在登录…' : '登录管理平台' }}
             <LoaderCircle v-if="busy" class="spinner" :size="18" />
@@ -144,8 +144,8 @@ async function login() {
   --inset: 16px;
   --radius: 16px;
   padding: var(--edge);
-  background: white;
-  color: #111;
+  background: var(--cream);
+  color: var(--charcoal);
   font-family: 'Inter Variable', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 .stage {
@@ -160,11 +160,11 @@ async function login() {
   justify-content: space-between;
   gap: clamp(24px, 5vh, 80px);
   padding: var(--inset);
-  background: radial-gradient(ellipse at 30% 70%, #c4815e, transparent 55%), linear-gradient(155deg, #536577, #272432);
+  background: radial-gradient(ellipse at 30% 70%, #c4815e, transparent 55%), linear-gradient(155deg, #bd7653, #39221b);
 }
 video, .stage::before { position: absolute; inset: 0; height: 100%; width: 100%; }
 video { object-fit: cover; z-index: -2; }
-.stage::before { content: ''; z-index: -1; background: linear-gradient(transparent 42%, #08091526 68%, #0709118c); }
+.stage::before { content: ''; z-index: -1; background: linear-gradient(transparent 42%, #61260826 68%, #3415048c); }
 header {
   display: flex;
   align-items: center;
@@ -180,7 +180,7 @@ header {
 .brand { font-size: 18px; letter-spacing: 0; }
 .brand :deep(svg) { width: 29px; height: 32px; }
 header span { font-size: 14px; font-weight: 500; border-left: 1px solid #19191940; padding-inline: 16px 4px; }
-button[type=submit] { background: #0b0b0c; color: white; }
+button[type=submit] { background: var(--action); color: white; }
 .content { display: flex; flex-direction: column; gap: 24px; }
 .headline {
   color: white;
@@ -218,16 +218,15 @@ input {
   border-radius: 12px;
   outline: none;
 }
-input:focus { border-color: #111; box-shadow: 0 0 0 1px #111; }
+input:focus { border-color: var(--spark); box-shadow: 0 0 0 3px #ff6b3526; }
 input::placeholder { color: #656975; font-size: 14px; }
 .password { position: relative; }
 .password input { padding-right: 48px; }
 .reveal { position: absolute; inset: 0 0 0 auto; width: 48px; color: #656871; border-radius: 12px; }
 .reveal:hover { color: #111; }
-[role=alert] { font-size: 13px; color: #af2e1e; margin-top: 12px; }
 button[type=submit] { gap: 10px; width: 100%; height: 48px; border-radius: 14px; margin-top: 24px; font-size: 15px; font-weight: 600; }
-button[type=submit]:hover { background: #262931; }
-button:focus-visible { outline: 2px solid #1855bc; outline-offset: 2px; }
+button[type=submit]:hover { background: var(--brand); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 button[type=submit]:disabled { cursor: wait; opacity: .6; }
 .alternatives { display: grid; gap: 14px; margin-top: 20px; }
 .alternatives p { display: flex; align-items: center; gap: 14px; font-size: 13px; color: #42454c; }
@@ -241,11 +240,11 @@ button[type=submit]:disabled { cursor: wait; opacity: .6; }
   background: #ffffffd9;
   box-shadow: 0 3px 10px #16231c12;
 }
-.provider:enabled:hover { background: white; box-shadow: 0 0 0 4px #07af591f; }
+.provider:enabled:hover { background: white; box-shadow: 0 0 0 4px #ff6b3526; }
 .provider:disabled { cursor: wait; }
 .scan { display: grid; justify-items: center; align-content: center; min-height: 440px; text-align: center; }
 .scan h1 { outline: none; }
-.scan-area { display: grid; place-items: center; width: 180px; height: 180px; border-radius: 18px; background: #ffffffbd; color: #82958c; }
+.scan-area { display: grid; place-items: center; width: 180px; height: 180px; border-radius: 18px; background: #ffffffbd; color: #92654f; }
 .scan-area svg { grid-area: 1 / 1; }
 .scan-area svg:last-child { width: 44px; height: 44px; background: #fff; border-radius: 50%; padding: 4px; }
 .scan p { font-size: 14px; margin: 20px 0 12px; }
@@ -256,7 +255,7 @@ button[type=submit]:disabled { cursor: wait; opacity: .6; }
   @keyframes spin { to { transform: rotate(360deg); } }
 }
 @media (max-width: 1023px) {
-  .stage::before { background: linear-gradient(transparent 15%, #06132585 55%, #06132550); }
+  .stage::before { background: linear-gradient(transparent 15%, #431a0b85 55%, #431a0b50); }
   .panel { max-width: 480px; align-self: center; }
 }
 @media (max-width: 360px) {

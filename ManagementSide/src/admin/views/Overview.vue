@@ -1,0 +1,221 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import { ArrowUpRight, CalendarDays, ClipboardCheck, BookOpen, Users, GraduationCap, Layers3 } from 'lucide-vue-next'
+import { useCourses } from '@/stores/courses'
+import { useUserStore } from '@/stores/user'
+import { loadSchedule, loadUsers, localDate, roles } from '../mockUsers'
+import CountUp from '../CountUp.vue'
+
+const users = loadUsers()
+const teacherCount = users.filter(user => user.role === '教师').length
+const lessons = loadSchedule(users)
+const user = useUserStore()
+const { published, submissions, pending } = useCourses()
+const route = useRoute()
+const report = computed(() => route.path === '/reports')
+const today = new Date()
+const hour = today.getHours()
+const hello = hour < 6 ? '夜深了' : hour < 12 ? '早上好' : hour < 18 ? '下午好' : '晚上好'
+const date = today.toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' })
+const total = computed(() => published.value.reduce((sum, course) => sum + course.lessons, 0))
+const reviewed = computed(() => submissions.value.length - pending.value.length)
+const progress = computed(() => submissions.value.length ? Math.round(100 * reviewed.value / submissions.value.length) : 0)
+const playback = ref(0)
+defineExpose({ replay: () => { playback.value++ } })
+const topics = computed(() => {
+  const grouped = new Map<string, number>()
+  for (const item of published.value) grouped.set(item.topic, (grouped.get(item.topic) ?? 0) + item.lessons)
+  return Array.from(grouped, ([name, count]) => ({ name, count })).sort((a,b) => b.count - a.count)
+})
+const intro = computed(() => published.value.filter(item => item.level === '入门').length)
+const accounts = roles.map(role => {
+  const members = users.filter(u => u.role === role)
+  return { role, total: members.length, enabled: members.filter(u => u.enabled).length }
+})
+const weekStart = new Date(today)
+weekStart.setDate(today.getDate() - 6)
+const newUsers = users.filter(u => u.created >= localDate(weekStart) && u.created <= localDate(today)).length
+const cards = computed(() => [
+  { title: '平台用户', value: users.length, detail: '近 7 天新增 ' + newUsers + ' 人 · 示例', icon: Users, path: '/users' },
+  { title: '入驻教师', value: teacherCount, detail: '已启用 ' + users.filter(u => u.role === '教师' && u.enabled).length + ' 人 · 示例', icon: GraduationCap, path: '/teachers' },
+  { title: '已发布课程', value: published.value.length, detail: '共 ' + total.value + ' 课时 · 含示例', icon: BookOpen, path: '/catalog' },
+  { title: '待审核课程', value: pending.value.length, detail: '已处理 ' + reviewed.value + ' 门', icon: ClipboardCheck, path: '/courses' },
+])
+const reviews = computed(() => [
+  { name: '已发布', count: submissions.value.filter(s => s.status === '已发布').length, color: '#138473' },
+  { name: '待审核', count: pending.value.length, color: 'var(--amber)' },
+  { name: '已退回', count: submissions.value.filter(s => s.status === '已退回').length, color: 'var(--flame)' },
+])
+const growth = Array.from({ length: 14 }, (_, i) => {
+  const day = new Date(today)
+  day.setDate(day.getDate() - 13 + i)
+  const date = localDate(day)
+  const count = users.filter(u => u.created <= date).length
+  return { date: date.slice(5).replace('-', '/'), count, x: i * 20, y: 96 - count / Math.max(users.length, 1) * 88 }
+})
+const points = growth.map(p => p.x + ',' + p.y).join(' ')
+const palette = ['var(--chart)', '#282321', '#e19438', '#ae5341', '#ffbc85']
+const ring = computed(() => {
+  let offset = 0
+  const segments = topics.value.map((topic, index) => {
+    const from = offset
+    offset += topic.count / total.value * 100
+    return `${palette[index % palette.length]} ${from}% ${offset}%`
+  })
+  return `conic-gradient(${segments.join(',')})`
+})
+const period = ref(0)
+// 学习记录接口接入前使用两周样例，每项为 [已完成, 学习中] 人次。
+const series = [
+  [[52,38],[63,50],[48,22],[56,36],[49,26],[76,39],[39,17]],
+  [[36,31],[53,36],[68,40],[36,16],[69,28],[59,22],[48,31]],
+]
+const bars = computed(() => series[period.value].map(([done, active], index) => {
+  const day = new Date(today)
+  day.setDate(day.getDate() - 6 + index - period.value * 7)
+  return { date: (day.getMonth()+1) + '/' + day.getDate(), done, active }
+}))
+const learning = computed(() => {
+  const done = bars.value.reduce((sum, day) => sum + day.done, 0)
+  const active = bars.value.reduce((sum, day) => sum + day.active, 0)
+  const total = done + active
+  return { done, active, total, rate: total ? Math.round(done / total * 100) : 0 }
+})
+</script>
+
+<template>
+  <div>
+    <div class="overview">
+      <div>
+        <h1>{{ report ? route.meta.title : hello + '，' + (user.username || '管理员') }}</h1>
+        <p>{{ date }} · {{ report ? '课程结构与学习趋势' : pending.length ? '有 ' + pending.length + ' 门课程待审核' : '平台运营概览' }}</p>
+      </div>
+      <RouterLink class="review-link" to="/courses"><ClipboardCheck :size="16" />课程审核 <ArrowUpRight :size="15" /></RouterLink>
+    </div>
+    <div class="bento" :class="{ dashboard: !report }" :key="playback">
+      <div v-if="!report" class="kpis">
+        <RouterLink v-for="card in cards" :key="card.path" :to="card.path" class="pane">
+          <span>{{ card.title }}</span><component :is="card.icon" :size="22" />
+          <strong><CountUp :value="card.value" /></strong><small>{{ card.detail }}</small>
+        </RouterLink>
+      </div>
+      <section v-if="report" class="pane summary">
+        <div class="section-head"><h2>已发布课程</h2><BookOpen :size="18" /></div>
+        <strong class="total"><CountUp :value="published.length" /> <small>门</small></strong>
+        <div class="actions">
+          <RouterLink to="/catalog">课程目录 <ArrowUpRight :size="15" /></RouterLink>
+          <RouterLink to="/reports">数据分析 <ArrowUpRight :size="15" /></RouterLink>
+        </div>
+        <div class="breakdown">
+          <div><small>累计课时</small><b><CountUp :value="total" :delay="340" /></b></div>
+          <div><small>课程方向</small><b><CountUp :value="topics.length" :delay="340" /></b></div>
+          <div><small>入门课程</small><b><CountUp :value="intro" :delay="340" /></b></div>
+        </div>
+      </section>
+
+      <section v-if="report" class="pane metrics" aria-label="教务概况">
+        <RouterLink to="/courses"><span>待审核 <ClipboardCheck /></span><strong><CountUp :value="pending.length" :delay="300" /></strong><small>课程申请</small></RouterLink>
+        <RouterLink to="/courses"><span>已处理 <Layers3 /></span><strong><CountUp :value="reviewed" :delay="350" /></strong><small>共提交 {{ submissions.length }} 门</small></RouterLink>
+        <RouterLink to="/teachers"><span>教师总数 <Users /></span><strong><CountUp :value="teacherCount" :delay="400" /></strong><small>示例教师</small></RouterLink>
+        <RouterLink to="/schedule"><span>今日排课 <CalendarDays /></span><strong><CountUp :value="lessons.length" :delay="450" /></strong><small>示例课表</small></RouterLink>
+      </section>
+
+      <section class="pane trend">
+        <div class="section-head">
+          <h2>学习趋势 <small>示例</small></h2>
+          <select v-if="report" v-model="period" aria-label="趋势时间范围">
+            <option :value="0">近 7 天</option><option :value="1">前 7 天</option>
+          </select>
+          <div v-else class="period-switch" role="group" aria-label="趋势时间范围">
+            <button v-for="(label, i) in ['近 7 天', '前 7 天']" :key="label"
+              :aria-pressed="period === i" @click="period = i">{{ label }}</button>
+          </div>
+        </div>
+        <div class="plot">
+          <div class="key">人次 <span>已完成</span><span>学习中</span></div>
+          <div class="columns">
+            <div v-if="!report" class="scale" aria-hidden="true">
+              <span v-for="tick in [120, 90, 60, 30, 0]" :key="tick">{{ tick }}</span>
+            </div>
+            <div v-for="(bar, index) in bars" :key="bar.date" tabindex="0" class="column"
+              :aria-label="bar.date + ' 已完成 ' + bar.done + ' 学习中 ' + bar.active">
+              <div class="stack" :style="{ '--column': index }">
+                <i :style="{ height: bar.active / 1.2 + '%' }"></i>
+                <i :style="{ height: bar.done / 1.2 + '%' }"></i>
+              </div>
+              <small>{{ bar.date }}</small>
+              <span class="tip">已完成 {{ bar.done }} · 学习中 {{ bar.active }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section v-if="report" class="pane">
+        <h2>课时占比</h2>
+        <div class="ring" :style="{ '--segments': ring }" aria-hidden="true">
+          <div><strong><CountUp :value="total" :delay="510" /></strong><small>总课时</small></div>
+        </div>
+      </section>
+      <template v-else>
+        <section class="pane completion">
+          <div class="section-head">
+            <h2>学习完成率 <small>示例</small></h2>
+            <small>{{ period ? '前 7 天' : '近 7 天' }} · 人次</small>
+          </div>
+          <div v-if="learning.total" class="share-body">
+            <div class="ring" :style="{ '--segments': 'conic-gradient(var(--done) ' + learning.rate + '%, var(--active) 0)' }">
+              <div><strong><CountUp :value="learning.rate" />%</strong><small>已完成</small></div>
+            </div>
+            <div class="share-list">
+              <div>学习人次<b>{{ learning.total }}</b></div>
+              <div><i style="background:var(--done)" />已完成<b>{{ learning.done }}</b></div>
+              <div><i style="background:var(--active)" />学习中<b>{{ learning.active }}</b></div>
+            </div>
+          </div>
+          <p v-else class="empty">暂无学习记录</p>
+        </section>
+        <section class="pane growth">
+          <div class="section-head"><h2>累计用户 <small>示例</small></h2><small>近 14 天 · 人</small></div>
+          <svg viewBox="0 0 260 100" preserveAspectRatio="none" role="img" :aria-label="growth.map(p => p.date + ' ' + p.count + '人').join('，')">
+            <defs><linearGradient id="growth-fill" x2="0" y2="1"><stop stop-color="var(--spark)" stop-opacity=".32"/><stop offset="1" stop-color="var(--spark)" stop-opacity=".02"/></linearGradient></defs>
+            <path d="M0 10H260M0 52H260M0 96H260" stroke="#39332624" stroke-dasharray="3 4"/>
+            <polygon :points="'0,100 ' + points + ' 260,100'" fill="url(#growth-fill)" />
+            <polyline :points="points" fill="none" stroke="var(--chart)" stroke-width="2.5" vector-effect="non-scaling-stroke" />
+            <circle v-for="p in growth" :key="p.date" :cx="p.x" :cy="p.y" r="3" fill="#fff" stroke="var(--chart)" stroke-width="1.5">
+              <title>{{ p.date }} · {{ p.count }} 人</title>
+            </circle>
+          </svg>
+          <div class="section-head"><small v-for="i in [0, 6, 13]" :key="i">{{ growth[i].date }} · {{ growth[i].count }} 人</small></div>
+        </section>
+        <section class="pane accounts">
+          <div class="section-head"><h2>账号启用情况 <small>示例</small></h2><small>启用 / 总数</small></div>
+          <RouterLink v-for="account in accounts" :key="account.role" class="account-row" :to="account.role === '教师' ? '/teachers' : '/users'">
+            <span>{{ account.role }}</span>
+            <div class="meter"><i :style="{ width: (account.total ? 100 * account.enabled / account.total : 0) + '%' }" /></div>
+            <b>{{ account.enabled }} / {{ account.total }}</b>
+          </RouterLink>
+        </section>
+        <section class="pane decisions">
+          <div class="section-head"><h2>课程审核状态</h2><small>共 {{ submissions.length }} 门</small></div>
+          <template v-if="submissions.length"><strong>{{ progress }}%</strong> <small>处理率</small></template>
+          <div v-else class="no-submissions"><ClipboardCheck :size="20" />暂无课程提交</div>
+          <div class="review-strip">
+            <i v-for="item in reviews" :key="item.name" :style="{ flex: item.count, background: item.color }" />
+          </div>
+          <div class="section-head">
+            <span v-for="item in reviews" :key="item.name"><i :style="{ background: item.color }" />{{ item.name }} {{ item.count }}</span>
+          </div>
+        </section>
+      </template>
+
+      <section v-if="report" class="pane wide distribution">
+        <h2>课时分布</h2>
+        <div class="section-head" :style="{ '--row': index }" v-for="(topic, index) in topics" :key="topic.name">
+          <span>{{ topic.name }}</span><div class="meter"><i :style="{width: topic.count/total*100+'%', background: palette[index % palette.length]}"></i></div>
+          <b>{{ topic.count }} 课时</b><small>{{ (topic.count/total*100).toFixed(1) }}%</small>
+        </div>
+      </section>
+    </div>
+  </div>
+</template>
