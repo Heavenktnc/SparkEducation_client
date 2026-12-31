@@ -265,6 +265,48 @@
     box-shadow: 0 3px 12px #37271025;
 }
 
+/* 导航收起后图标按钮的悬浮标签：跟随按钮定位在右侧，深色玻璃胶囊带左侧小箭头。 */
+.nav-tip {
+    position: fixed;
+    z-index: 30;
+    max-width: 220px;
+    padding: 6px 12px;
+    border-radius: 12px;
+    background: #2d251fef;
+    color: #fff;
+    font-size: 12px;
+    line-height: 1.3;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 10px 26px #2c190e38, inset 0 1px 0 #ffffff2b;
+    transform: translate(-6px, -50%);
+    opacity: 0;
+    transition: opacity .15s ease, transform .15s ease;
+}
+
+.nav-tip.open {
+    opacity: 1;
+    transform: translate(0, -50%);
+}
+
+.nav-tip::before {
+    content: '';
+    position: absolute;
+    left: -3px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: inherit;
+    transform: translateY(-50%) rotate(45deg);
+}
+
+@media (max-width: 700px) {
+    .nav-tip {
+        display: none;
+    }
+}
+
 @media (min-width: 701px) {
     .expanded .rail {
         width: 162px;

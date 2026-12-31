@@ -1,19 +1,37 @@
 <script setup lang="ts">
-import {computed, ref} from 'vue'
+import {computed, onMounted, ref} from 'vue'
 import {useRoute} from 'vue-router'
 import {ArrowUpRight, CalendarDays, ClipboardCheck, BookOpen, Users, GraduationCap, Layers3} from 'lucide-vue-next'
 import {useCourses} from '@/stores/courses'
 import {useUserStore} from '@/stores/user'
-import {loadSchedule, loadUsers, localDate, roles} from '../mockUsers'
+import {listAdminUsers, type AdminUser} from '@/api/adminUsers'
+import {lessons} from '../workspace'
 import CountUp from '../CountUp.vue'
 
-const users = loadUsers()
-const teacherCount = users.filter(user => user.role === '教师').length
-const lessons = loadSchedule(users)
 const user = useUserStore()
 const {published, submissions, pending} = useCourses()
 const route = useRoute()
 const report = computed(() => route.path === '/reports')
+const users = ref<AdminUser[]>([])
+
+/** 从用户管理接口读取真实账号数据，首页的账号统计、启用情况和增长曲线都基于这份列表。 */
+onMounted(async () => {
+  try {
+    users.value = await listAdminUsers()
+  } catch {
+    users.value = []
+  }
+})
+
+/** 把日期格式化成 yyyy-MM-dd，与接口返回的创建日期格式一致，便于按日期比较。 */
+function localDate(date = new Date()) {
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+      .map(value => String(value).padStart(2, '0')).join('-')
+}
+
+/** 已启用的教师账号数，用于首页教师统计的辅助说明。 */
+const enabledTeachers = computed(() => users.value.filter(item => item.role === 'TEACHER' && item.enabled).length)
+const teacherCount = computed(() => users.value.filter(item => item.role === 'TEACHER').length)
 const today = new Date()
 const hour = today.getHours()
 const hello = hour < 6 ? '夜深了' : hour < 12 ? '早上好' : hour < 18 ? '下午好' : '晚上好'
@@ -33,25 +51,31 @@ const topics = computed(() => {
   return Array.from(grouped, ([name, count]) => ({name, count})).sort((a, b) => b.count - a.count)
 })
 const intro = computed(() => published.value.filter(item => item.level === '入门').length)
-const accounts = roles.map(role => {
-  const members = users.filter(u => u.role === role)
-  return {role, total: members.length, enabled: members.filter(u => u.enabled).length}
-})
+/** 账号启用情况按学生、教师两个角色统计，角色编码与后端 USER_ROLE 一致。 */
+const accountRoles = [
+  {label: '学生', code: 'STUDENT'},
+  {label: '教师', code: 'TEACHER'},
+] as const
+const accounts = computed(() => accountRoles.map(({label, code}) => {
+  const members = users.value.filter(item => item.role === code)
+  return {role: label, total: members.length, enabled: members.filter(item => item.enabled).length}
+}))
 const weekStart = new Date(today)
 weekStart.setDate(today.getDate() - 6)
-const newUsers = users.filter(u => u.created >= localDate(weekStart) && u.created <= localDate(today)).length
+const newUsers = computed(() => users.value.filter(item =>
+    item.created >= localDate(weekStart) && item.created <= localDate(today)).length)
 const cards = computed(() => [
   {
     title: '平台用户',
-    value: users.length,
-    detail: '近 7 天新增 ' + newUsers + ' 人 · 示例',
+    value: users.value.length,
+    detail: '近 7 天新增 ' + newUsers.value + ' 人',
     icon: Users,
     path: '/users'
   },
   {
     title: '入驻教师',
-    value: teacherCount,
-    detail: '已启用 ' + users.filter(u => u.role === '教师' && u.enabled).length + ' 人 · 示例',
+    value: teacherCount.value,
+    detail: '已启用 ' + enabledTeachers.value + ' 人',
     icon: GraduationCap,
     path: '/teachers'
   },
@@ -75,14 +99,14 @@ const reviews = computed(() => [
   {name: '待审核', count: pending.value.length, color: 'var(--amber)'},
   {name: '已退回', count: submissions.value.filter(s => s.status === '已退回').length, color: 'var(--flame)'},
 ])
-const growth = Array.from({length: 14}, (_, i) => {
+const growth = computed(() => Array.from({length: 14}, (_, i) => {
   const day = new Date(today)
   day.setDate(day.getDate() - 13 + i)
   const date = localDate(day)
-  const count = users.filter(u => u.created <= date).length
-  return {date: date.slice(5).replace('-', '/'), count, x: i * 20, y: 96 - count / Math.max(users.length, 1) * 88}
-})
-const points = growth.map(p => p.x + ',' + p.y).join(' ')
+  const count = users.value.filter(u => u.created <= date).length
+  return {date: date.slice(5).replace('-', '/'), count, x: i * 20, y: 96 - count / Math.max(users.value.length, 1) * 88}
+}))
+const points = computed(() => growth.value.map(p => p.x + ',' + p.y).join(' '))
 const palette = ['var(--chart)', '#282321', '#e19438', '#ae5341', '#ffbc85']
 const ring = computed(() => {
   let offset = 0
@@ -173,7 +197,7 @@ const learning = computed(() => {
         </strong><small>共提交 {{ submissions.length }} 门</small></RouterLink>
         <RouterLink to="/teachers"><span>教师总数 <Users/></span><strong>
           <CountUp :value="teacherCount" :delay="400"/>
-        </strong><small>示例教师</small></RouterLink>
+        </strong><small>已启用 {{ enabledTeachers }} 人</small></RouterLink>
         <RouterLink to="/schedule"><span>今日排课 <CalendarDays/></span><strong>
           <CountUp :value="lessons.length" :delay="450"/>
         </strong><small>示例课表</small></RouterLink>
@@ -241,7 +265,7 @@ const learning = computed(() => {
           <p v-else class="empty">暂无学习记录</p>
         </section>
         <section class="pane growth">
-          <div class="section-head"><h2>累计用户 <small>示例</small></h2><small>近 14 天 · 人</small></div>
+          <div class="section-head"><h2>累计用户</h2><small>近 14 天 · 人</small></div>
           <svg viewBox="0 0 260 100" preserveAspectRatio="none" role="img"
                :aria-label="growth.map(p => p.date + ' ' + p.count + '人').join('，')">
             <defs>
@@ -263,7 +287,7 @@ const learning = computed(() => {
             人</small></div>
         </section>
         <section class="pane accounts">
-          <div class="section-head"><h2>账号启用情况 <small>示例</small></h2><small>启用 / 总数</small></div>
+          <div class="section-head"><h2>账号启用情况</h2><small>启用 / 总数</small></div>
           <RouterLink v-for="account in accounts" :key="account.role" class="account-row"
                       :to="account.role === '教师' ? '/teachers' : '/users'">
             <span>{{ account.role }}</span>

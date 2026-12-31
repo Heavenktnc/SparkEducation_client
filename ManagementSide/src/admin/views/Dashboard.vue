@@ -13,13 +13,12 @@ import {
 } from 'lucide-vue-next'
 import {useCourses} from '@/stores/courses'
 import Portrait from '../Portrait.vue'
-import {loadSchedule} from '../mockUsers'
+import {lessons} from '../workspace'
 import DuskLandscape from './DuskLandscape.vue'
 
 const {published, pending, submissions} = useCourses()
 const route = useRoute()
 
-const lessons = loadSchedule()
 const status = ref('全部')
 const query = ref(String(route.query.q ?? ''))
 const selected = ref(lessons[0])
