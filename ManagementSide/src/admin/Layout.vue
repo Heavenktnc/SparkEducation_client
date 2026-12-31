@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {nextTick, ref, watch} from 'vue'
+import {nextTick, reactive, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {Bell, LogOut, Search, ArrowUpRight, X, PanelRightOpen, PanelRightClose, Menu} from 'lucide-vue-next'
 import Brand from '@/components/Brand.vue'
@@ -24,6 +24,34 @@ const mobileOpen = ref(false)
 const passwordDialog = ref<InstanceType<typeof PasswordDialog>>()
 const profileDialog = ref<InstanceType<typeof ProfileDialog>>()
 const activeView = ref<{ replay?: () => void }>()
+
+/** 侧边导航收起后图标按钮的悬浮标签，跟随触发元素定位，显示在图标右侧。 */
+const navTip = reactive({text: '', x: 0, y: 0, open: false})
+let navTipTimer: number | undefined
+
+/** 仅在桌面端且导航处于收起状态时显示标签；展开后按钮已有文字，不再重复提示。 */
+function showNavTip(event: Event) {
+  if (!window.matchMedia('(min-width: 701px)').matches) return
+  const target = event.currentTarget as HTMLElement
+  const label = target.dataset.tip
+  if (!label) return
+  const box = target.getBoundingClientRect()
+  window.clearTimeout(navTipTimer)
+  navTip.text = label
+  navTip.x = box.right + 12
+  navTip.y = box.top + box.height / 2
+  navTip.open = true
+}
+
+function hideNavTip() {
+  navTip.open = false
+  window.clearTimeout(navTipTimer)
+  navTipTimer = window.setTimeout(() => {
+    if (!navTip.open) navTip.text = ''
+  }, 180)
+}
+
+watch(expanded, hideNavTip)
 
 function selectPage(event: MouseEvent, path: string) {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
@@ -129,7 +157,9 @@ async function logout() {
     <button v-if="mobileOpen" class="shade" aria-label="关闭菜单" @click="closeMenu"></button>
     <nav id="sidebar" class="rail" :class="{ open: mobileOpen }" aria-label="后台导航">
       <button class="toggle" :aria-expanded="expanded" :aria-label="expanded ? '收起导航' : '展开导航'"
-              :title="expanded ? '收起导航' : '展开导航'" @click="expanded = !expanded">
+              :data-tip="expanded ? undefined : '展开导航'" @pointerenter="showNavTip"
+              @pointerleave="hideNavTip" @focus="showNavTip" @blur="hideNavTip"
+              @click="expanded = !expanded">
         <component :is="expanded ? PanelRightClose : PanelRightOpen" :size="18"/>
         <span v-if="expanded">收起导航</span>
       </button>
@@ -139,11 +169,16 @@ async function logout() {
       </button>
       <RouterLink v-for="item in navigation" :key="item.path" :to="item.path" :aria-label="item.label"
                   :class="{ current: ($route.meta.section ?? $route.path) === item.path }"
-                  :title="expanded ? undefined : item.label" @click="selectPage($event, item.path)">
+                  :data-tip="expanded ? undefined : item.label" @pointerenter="showNavTip"
+                  @pointerleave="hideNavTip" @focus="showNavTip" @blur="hideNavTip"
+                  @click="selectPage($event, item.path)">
         <component :is="item.icon" :size="18"/>
         <span>{{ item.label }}</span>
       </RouterLink>
     </nav>
+    <div class="nav-tip" :class="{ open: navTip.open }" :style="{ left: `${navTip.x}px`, top: `${navTip.y}px` }"
+         role="tooltip" aria-hidden="true">{{ navTip.text }}
+    </div>
     <main class="console">
       <div id="admin-notifications"></div>
       <RouterView v-slot="{ Component }">
