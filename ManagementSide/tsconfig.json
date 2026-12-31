@@ -25,6 +25,7 @@
   "include": [
     "src/**/*.ts",
     "src/**/*.vue",
-    "vite.config.ts", "demoApi.ts"
+    "vite.config.ts",
+    "demoApi.ts"
   ]
 }

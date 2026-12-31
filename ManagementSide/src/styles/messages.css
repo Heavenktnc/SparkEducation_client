@@ -1,104 +1,139 @@
 /* 消息跟随工作区，滚动后仍在可见区域内，不挤动页面内容。 */
 #admin-notifications {
-  position: sticky;
-  top: 12px;
-  z-index: 4;
-  height: 0;
+    position: sticky;
+    top: 12px;
+    z-index: 4;
+    height: 0;
 }
+
 #admin-notifications .glass-message {
-  position: absolute;
-  max-width: min(500px, 100%);
+    position: absolute;
+    max-width: min(500px, 100%);
 }
+
 @media (max-width: 700px) {
-  #admin-notifications {
-    height: auto;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-    justify-items: center;
-  }
-  #admin-notifications:not(:empty) { margin-bottom: 14px; }
-  #admin-notifications .glass-message {
-    position: static;
-    transform: none;
-  }
+    #admin-notifications {
+        height: auto;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+        justify-items: center;
+    }
+
+    #admin-notifications:not(:empty) {
+        margin-bottom: 14px;
+    }
+
+    #admin-notifications .glass-message {
+        position: static;
+        transform: none;
+    }
 }
 
 .el-message.glass-message, .glass-error {
-  --signal: #08755f;
-  --wash: #82ffd535;
-  color: #231f1c;
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  background: #fffaf5;
-  border: 1px solid #ffffffc9;
-  box-shadow: inset 0 1px 1px #ffffffd6, inset 0 -1px 2px #fff8,
+    --signal: #08755f;
+    --wash: #82ffd535;
+    color: #231f1c;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    background: #fffaf5;
+    border: 1px solid #ffffffc9;
+    box-shadow: inset 0 1px 1px #ffffffd6, inset 0 -1px 2px #fff8,
     0 12px 32px -8px #34231840, 0 2px 6px #36271812;
 }
+
 .el-message.glass-message.el-message--error, .glass-error {
-  --signal: #ae3b24;
-  --wash: #ff92683b;
+    --signal: #ae3b24;
+    --wash: #ff92683b;
 }
+
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .el-message.glass-message, .glass-error {
-    background:
-      radial-gradient(ellipse at 0 50%, var(--wash), transparent 68%),
-      linear-gradient(125deg, #ffffffe6 0%, #fffaf1b8 62%, #ffffffe0);
-    -webkit-backdrop-filter: blur(24px) saturate(145%);
-    backdrop-filter: blur(24px) saturate(145%);
-  }
+    .el-message.glass-message, .glass-error {
+        background: radial-gradient(ellipse at 0 50%, var(--wash), transparent 68%),
+        linear-gradient(125deg, #ffffffe6 0%, #fffaf1b8 62%, #ffffffe0);
+        -webkit-backdrop-filter: blur(24px) saturate(145%);
+        backdrop-filter: blur(24px) saturate(145%);
+    }
 }
+
 .el-message.glass-message {
-  border-radius: 26px;
-  padding: 9px 10px 9px 11px;
-  max-width: min(500px, calc(100vw - 24px));
-  min-height: 50px;
-  transition: top .24s ease, transform .28s cubic-bezier(.2,.8,.2,1), opacity .2s;
+    border-radius: 26px;
+    padding: 9px 10px 9px 11px;
+    max-width: min(500px, calc(100vw - 24px));
+    min-height: 50px;
+    transition: top .24s ease, transform .28s cubic-bezier(.2, .8, .2, 1), opacity .2s;
 }
+
 .glass-message .el-message__icon, .glass-error > svg {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  padding: 5px;
-  border-radius: 50%;
-  background: linear-gradient(150deg, #ffffff40, transparent 65%), var(--signal);
-  box-shadow: inset 0 1px 2px #ffffff80, 0 2px 5px #21150d22;
-  color: #fff;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    padding: 5px;
+    border-radius: 50%;
+    background: linear-gradient(150deg, #ffffff40, transparent 65%), var(--signal);
+    box-shadow: inset 0 1px 2px #ffffff80, 0 2px 5px #21150d22;
+    color: #fff;
 }
-.glass-message .el-message__icon svg { width: 100%; height: 100%; stroke-width: 2.5; }
+
+.glass-message .el-message__icon svg {
+    width: 100%;
+    height: 100%;
+    stroke-width: 2.5;
+}
+
 .glass-message .el-message__content {
-  color: inherit;
-  font-weight: 500;
-  font-size: 14px;
-  line-height: 1.5;
-  min-width: 0;
-  overflow-wrap: anywhere;
+    color: inherit;
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 1.5;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
+
 .glass-message .el-message__closeBtn {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  margin-left: 4px;
-  color: #5c5650;
-  border-radius: 50%;
-  background: #ffffff59;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    margin-left: 4px;
+    color: #5c5650;
+    border-radius: 50%;
+    background: #ffffff59;
 }
-.glass-message .el-message__closeBtn:hover { background: #fffc; color: #211d19; }
-.glass-message .el-message__closeBtn:focus-visible { outline: 2px solid var(--signal); }
+
+.glass-message .el-message__closeBtn:hover {
+    background: #fffc;
+    color: #211d19;
+}
+
+.glass-message .el-message__closeBtn:focus-visible {
+    outline: 2px solid var(--signal);
+}
+
 .glass-message.el-message-fade-enter-from.is-center,
-.glass-message.el-message-fade-leave-to.is-center { transform: translate(-50%, -12px) scale(.97); }
-.glass-error {
-  margin-top: 12px;
-  padding: 10px 13px;
-  font-size: 13px;
-  line-height: 1.55;
-  border-radius: 16px;
-  color: #832d1c;
-  overflow-wrap: anywhere;
-  box-shadow: inset 0 1px 1px #fffd, 0 3px 10px #4018080a;
+.glass-message.el-message-fade-leave-to.is-center {
+    transform: translate(-50%, -12px) scale(.97);
 }
-.glass-error > svg { width: 22px; height: 22px; padding: 3px; }
+
+.glass-error {
+    margin-top: 12px;
+    padding: 10px 13px;
+    font-size: 13px;
+    line-height: 1.55;
+    border-radius: 16px;
+    color: #832d1c;
+    overflow-wrap: anywhere;
+    box-shadow: inset 0 1px 1px #fffd, 0 3px 10px #4018080a;
+}
+
+.glass-error > svg {
+    width: 22px;
+    height: 22px;
+    padding: 3px;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .el-message.glass-message { transition: none; }
+    .el-message.glass-message {
+        transition: none;
+    }
 }

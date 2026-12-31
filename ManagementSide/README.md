@@ -1,6 +1,10 @@
 # 火花教育平台管理端
 
-唯一公开页面为 [管理员登录](http://localhost:5174/login)。本地演示账号和默认密码均为 `admin`。重启后会话失效。也可在启动前通过进程环境变量 `SPARK_ADMIN_PASSWORD` 指定本地密码，请勿使用生产凭据。会话有效期为两小时。
+唯一公开页面为 [管理员登录](http://localhost:5174/login)。开发、预览和生产环境均使用 Java 管理台认证接口。管理账号来自 `sparkschool.sa_system_user`，前端没有内置账号或密码。访问令牌保存在当前标签页的 sessionStorage，默认有效期 30 分钟。进入管理页面时由后端校验会话和 ADMIN 角色。
+
+“记住密码”默认关闭。勾选并成功验证管理员身份后，下次在同一浏览器、同一站点（协议、主机和端口一致）打开登录页会自动填入账号和密码，仍需点击登录。旧版仅保存了账号，升级后需手动输入一次密码并成功登录。
+
+功能依赖 HTTPS 或 localhost、Web Crypto 和 IndexedDB。本站将两项凭证加密后与不可导出的密钥一起存在当前浏览器中。能使用该浏览器配置的人和同源脚本仍可获取回填的密码，请仅在私人设备使用。退出登录不会清除记住的凭证或延长令牌有效期。取消勾选会删除本站记录，浏览器密码管理器中的独立记录需另行管理。
 
 使用 Node.js 24 和 pnpm 11，在本项目目录执行以下命令。
 
@@ -13,18 +17,23 @@ pnpm dev
 
 ## 本地联调
 
-开发和预览模式下，`demoApi.ts` 仅接受本机演示请求。两个项目使用相同的 Node 用户主目录下的 `.spark-education-demo.sqlite` 共享示例课程，刷新或重新聚焦页面可看到新记录。可以通过环境变量 `SPARK_DEMO_DB` 指定数据库文件。旧版浏览器中的示例提交不会自动导入。
+1. 启动 MySQL、Redis、spark-master 和 spark-gateway。网关与业务服务使用相同的 `SPARK_JWT_KEY` 和 Redis，网关监听 8080。认证数据源和密钥配置见后端 README。
+2. 开发和预览服务与用户端共用 [网关地址、接口前缀和请求超时](../config/http.json)，字段含义见 [共享配置说明](../README.md#共享网关和请求超时)。前端不会启动后端或切换到备用服务。若本地 8100 被占用，需将 spark-master 的监听端口与 local 网关中的 spark-services 实例端口同步调整。
+3. `demoApi.ts` 仅在本机开发和预览时处理课程审核接口 `/api/admin/submissions`，每次请求先通过网关验证管理员会话。两个项目通过 Node 用户主目录下的 `.spark-education-demo.sqlite` 共享示例课程，可用 `SPARK_DEMO_DB` 指定文件。
 
-启动前设置 `$env:SPARK_DEMO = '0'` 可关闭演示接口，改用网关。生产构建不包含演示服务。
+启动前设置 `$env:SPARK_DEMO = '0'` 可将课程审核也切换到网关。该开关不影响认证。生产构建不包含演示服务。
 
 ## 正式接口约定
 
-当前 Java 服务尚未提供以下接口。正式部署需要网关和认证服务支持，管理接口必须由服务端独立验证管理员角色。响应使用统一的 `{ code, message, data }` 结构，成功码为 200。
+Java 服务已提供登录、会话校验、修改密码和退出接口，课程审核接口仍待实现。响应使用统一的 `{ code, message, data }` 结构，成功码为 200。
+
+悬停右上角头像或名称，触屏点击头像，键盘聚焦后按方向下键，即可选择“修改密码”。新密码为 8 至 128 个字符，不能全为空白或与当前密码相同。成功后本站清除记住的凭证并返回登录页，其他设备的旧会话在下次校验时失效。
 
 | 请求 | 约定 |
 | --- | --- |
 | POST /api/admin/login | 输入 username、password，返回 accessToken |
 | GET /api/admin/session | 使用 Bearer 令牌获取 username 和包含 ADMIN 的 roles |
+| POST /api/admin/password | 使用 Bearer 令牌及 currentPassword、newPassword 修改自己的密码 |
 | POST /api/admin/logout | 撤销会话 |
 | GET /api/admin/submissions | 查询课程提交记录 |
 | POST /api/admin/submissions | 输入 id、status，审核并返回更新后的记录 |

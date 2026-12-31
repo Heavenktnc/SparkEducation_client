@@ -1,239 +1,719 @@
 @import './boards.css';
 @import './overview.css';
 
+/* 仅负责两页交接。视频清晰度和表单入场由登录页根据首帧时间控制。 */
+:root.admin-logout::view-transition-old(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+:root.admin-logout::view-transition-new(root) {
+    animation: login-background-in 320ms ease-in-out both;
+    mix-blend-mode: normal;
+}
+
+@keyframes login-background-in {
+    from {
+        opacity: 0;
+    }
+}
+
 .admin {
-  --muted: #564f49;
-  --line: #ffffff65;
-  --tile: #fff6eef0;
-  --gap: clamp(12px, 1.15vw, 22px);
-  --frame: clamp(14px, 2.8vw, 60px);
-  min-height: 100dvh;
-  padding: 18px var(--frame) 34px;
-  font: 14px/1.5 'Inter Variable','PingFang SC','Microsoft YaHei',sans-serif;
-  font-variant-numeric: tabular-nums;
-  color: #211d1a;
-  background:
-    radial-gradient(ellipse at 0 0, #ffe3c8, transparent 50%),
+    --muted: #564f49;
+    --line: #ffffff65;
+    --tile: #fff6eef0;
+    --gap: clamp(12px, 1.15vw, 22px);
+    --frame: clamp(14px, 2.8vw, 60px);
+    min-height: 100dvh;
+    padding: 18px var(--frame) 34px;
+    font: 14px/1.5 'Inter Variable', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-variant-numeric: tabular-nums;
+    color: #211d1a;
+    background: radial-gradient(ellipse at 0 0, #ffe3c8, transparent 50%),
     radial-gradient(ellipse at 100% 100%, #ffdac9, transparent 58%), var(--cream);
-  background-attachment: fixed;
+    background-attachment: fixed;
 }
-.admin :is(button, a, select) { transition: background-color .2s, color .2s, box-shadow .2s, transform .2s; }
-.admin :focus-visible { outline: 3px solid var(--spark); outline-offset: 2px; }
-.admin .portrait { width: 30px; border-radius: 50%; flex: none; }
+
+.admin :is(button, a, select) {
+    transition: background-color .2s, color .2s, box-shadow .2s, transform .2s;
+}
+
+.admin :focus-visible {
+    outline: 3px solid var(--spark);
+    outline-offset: 2px;
+}
+
+.admin .portrait {
+    width: 30px;
+    border-radius: 50%;
+    flex: none;
+}
+
 .admin :is(.toolbar, .rail, .console, .pane, .boards) {
-  border: 1px solid var(--line);
-  box-shadow: inset 0 1px 1px #ffffff38, 0 10px 34px #35200d10;
+    border: 1px solid var(--line);
+    box-shadow: inset 0 1px 1px #ffffff38, 0 10px 34px #35200d10;
 }
+
 .toolbar, .rail, .tools, .quick-search, .admin .search, .overview, .stats, .filters,
-.section-head, .lesson span, .teacher, .notes h2, .notes p { display: flex; align-items: center; }
+.section-head, .lesson span, .teacher, .notes h2, .notes p {
+    display: flex;
+    align-items: center;
+}
+
 .toolbar, .rail {
-  background: var(--charcoal);
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
-  color: #fff;
-  border-radius: 44px;
+    background: var(--charcoal);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+    color: #fff;
+    border-radius: 44px;
 }
-.toolbar { background: #ffffffdb; color: var(--charcoal); justify-content: space-between; padding: 8px 12px 8px 20px; gap: 14px; margin-bottom: 16px; }
-.toolbar .brand { font-size: 18px; color: var(--charcoal); }
-.toolbar .brand svg { background: #fffaf2; border-radius: 50%; padding: 4px; width: 34px; height: 34px; }
-.tools { gap: 10px; }
-.tools span { margin-right: 8px; font-weight: 500; }
-.tools a, .tools button { width: 36px; height: 36px; border-radius: 50%; justify-content: center; position: relative; }
-.tools a, .tools button:hover { background: #fffaf6; color: #292523; }
-.tools i { position: absolute; width: 8px; height: 8px; background: var(--flame); border-radius: 50%; right: 7px; top: 7px; }
-.quick-search { padding: 0 8px 0 15px; gap: 10px; border-radius: 40px; height: 36px; width: min(36vw,430px); background: #f8f2ed; }
-.quick-search input { font: inherit; font-size: 13px; flex: 1; min-width: 0; padding: 0; }
-.quick-search input::placeholder { color: #786961; }
-.quick-search button { height: 30px; color: var(--brand); }
-.quick-search:focus-within { box-shadow: 0 0 0 2px var(--spark); }
-.admin .quick-search input:focus { outline: none; }
+
+/* 工具栏与内容区都有背景模糊，提升工具栏层级，避免账号菜单被正文覆盖。 */
+.toolbar {
+    position: relative;
+    z-index: 3;
+    background: #ffffffdb;
+    color: var(--charcoal);
+    justify-content: space-between;
+    padding: 8px 12px 8px 20px;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.toolbar .brand {
+    font-size: 18px;
+    color: var(--charcoal);
+}
+
+.toolbar .brand svg {
+    background: #fffaf2;
+    border-radius: 50%;
+    padding: 4px;
+    width: 34px;
+    height: 34px;
+}
+
+.tools {
+    gap: 10px;
+    margin-left: auto;
+}
+
+/* 展开菜单时让下拉玻璃层直接采样正文背景，避免嵌套滤镜使下层文字透出。 */
+.toolbar:has(.identity[aria-expanded="true"]) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.tools > a, .tools > button {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    justify-content: center;
+    position: relative;
+}
+
+.tools > a, .tools > button:hover {
+    background: #fffaf6;
+    color: #292523;
+}
+
+/* 通知抽屉展开时铃铛保持高亮，与抽屉的暖色玻璃呼应。 */
+.tools > button.active {
+    background: #ffdfc7;
+    color: var(--brand);
+}
+
+.tools i {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: var(--flame);
+    border-radius: 50%;
+    right: 7px;
+    top: 7px;
+}
+
+/* 搜索框相对工具栏居中，不随左右两侧内容宽度变化而偏移。 */
+.quick-search {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0 8px 0 15px;
+    gap: 10px;
+    border-radius: 40px;
+    height: 36px;
+    width: min(36vw, 430px);
+    background: #f8f2ed;
+}
+
+.quick-search input {
+    font: inherit;
+    font-size: 13px;
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+}
+
+.quick-search input::placeholder {
+    color: #786961;
+}
+
+.quick-search button {
+    height: 30px;
+    color: var(--brand);
+}
+
+.quick-search:focus-within {
+    box-shadow: 0 0 0 2px var(--spark);
+}
+
+.admin .quick-search input:focus {
+    outline: none;
+}
+
 .console {
-  background: #ffffff40;
-  -webkit-backdrop-filter: blur(38px) saturate(.8);
-  backdrop-filter: blur(38px) saturate(.8);
-  min-height: calc(100dvh - 122px);
-  padding: clamp(22px,2.2vw,40px) clamp(48px,4vw,80px) 30px clamp(20px,2.5vw,48px);
-  border-radius: 32px;
+    background: #ffffff40;
+    -webkit-backdrop-filter: blur(38px) saturate(.8);
+    backdrop-filter: blur(38px) saturate(.8);
+    min-height: calc(100dvh - 122px);
+    padding: clamp(22px, 2.2vw, 40px) clamp(48px, 4vw, 80px) 30px clamp(20px, 2.5vw, 48px);
+    border-radius: 32px;
 }
+
 .admin:has(.directory) {
-  display: flex;
-  flex-direction: column;
-  height: max(540px, 100dvh);
+    display: flex;
+    flex-direction: column;
+    height: max(540px, 100dvh);
 }
+
 @media (max-height: 650px) {
-  .admin:has(.directory) { padding-block: 6px; }
-  .admin:has(.directory) .toolbar { padding-block: 5px; gap: 5px; margin-bottom: 6px; }
-  .admin .console:has(.directory) { padding-block: 8px; }
+    .admin:has(.directory) {
+        padding-block: 6px;
+    }
+
+    .admin:has(.directory) .toolbar {
+        padding-block: 5px;
+        gap: 5px;
+        margin-bottom: 6px;
+    }
+
+    .admin .console:has(.directory) {
+        padding-block: 8px;
+    }
 }
-.admin:has(.directory) .toolbar { flex: none; }
+
+.admin:has(.directory) .toolbar {
+    flex: none;
+}
+
 .console:has(.directory) {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
 }
+
 .rail {
-  position: fixed;
-  z-index: 5;
-  right: max(6px, calc(var(--frame) - 27px));
-  top: 50%;
-  transform: translateY(-50%);
-  flex-direction: column;
-  width: 54px;
-  max-height: calc(100dvh - 24px);
-  overflow: auto;
-  background-color: var(--charcoal);
-  border-radius: 27px;
-  gap: 6px;
-  padding: 6px;
+    position: fixed;
+    z-index: 5;
+    left: max(6px, calc(var(--frame) - 27px));
+    top: 50%;
+    transform: translateY(-50%);
+    flex-direction: column;
+    width: 54px;
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+    background-color: var(--charcoal);
+    border-radius: 27px;
+    gap: 6px;
+    padding: 6px;
 }
+
 .rail a, .rail button {
-  width: 100%;
-  height: 40px;
-  flex: none;
-  justify-content: flex-start;
-  gap: 14px;
-  padding: 0 11px;
-  border-radius: 22px;
-  white-space: nowrap;
-  overflow: hidden;
+    width: 100%;
+    height: 40px;
+    flex: none;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 0 11px;
+    border-radius: 22px;
+    white-space: nowrap;
+    overflow: hidden;
 }
-.rail svg { flex: none; }
-.rail span, .admin .mobile-menu, .shade { display: none; }
-.rail button { color: #fff; background: #ffffff1f; }
-.rail a:hover, .rail button:hover { color: white; background: #ffffff38; }
-.rail a.current { background: var(--spark); color: #281406; box-shadow: 0 3px 12px #37271025; }
+
+.rail svg {
+    flex: none;
+}
+
+.rail span, .admin .mobile-menu, .shade {
+    display: none;
+}
+
+.rail button {
+    color: #fff;
+    background: #ffffff1f;
+}
+
+.rail a:hover, .rail button:hover {
+    color: white;
+    background: #ffffff38;
+}
+
+.rail a.current {
+    background: var(--spark);
+    color: #281406;
+    box-shadow: 0 3px 12px #37271025;
+}
+
 @media (min-width: 701px) {
-  .expanded .rail { width: 162px; }
-  .expanded .rail span { display: inline; }
-  .expanded .console { margin-right: 108px; }
+    .expanded .rail {
+        width: 162px;
+    }
+
+    .expanded .rail span {
+        display: inline;
+    }
+
+    .expanded .console {
+        padding-left: calc(clamp(20px, 2.5vw, 48px) + 108px);
+    }
 }
+
 @media (min-width: 1081px) and (max-width: 1200px) {
-  .expanded .bento:not(.dashboard) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .expanded .bento:not(.dashboard) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
+
 .data-motion .data-number {
-  display: inline-block;
-  animation: number-in .32s cubic-bezier(.2,.78,.24,1) backwards;
+    display: inline-block;
+    animation: number-in .32s cubic-bezier(.2, .78, .24, 1) backwards;
 }
+
 @keyframes number-in {
-  from { opacity: .35; transform: translateY(.42em); filter: blur(2px); }
+    from {
+        opacity: .35;
+        transform: translateY(.42em);
+        filter: blur(2px);
+    }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .rail { transition: width .22s ease; }
-  .console { transition: margin-right .22s ease; }
+
+/* 导航展开/收起时，侧栏宽度与内容区左内边距同步过渡；只让内部数据卡片逐渐伸缩，外层透明底板尺寸保持不变。 */
+.rail {
+    transition: width .26s cubic-bezier(.22, .78, .26, 1);
 }
+
+.console {
+    transition: padding-left .26s cubic-bezier(.22, .78, .26, 1);
+}
+
 @media (max-width: 700px) {
-  .admin .mobile-menu { display: inline-flex; }
-  .rail, .rail .toggle { display: none; }
-  .rail.open { display: flex; width: 168px; right: 12px; background: var(--charcoal); }
-  .rail span { display: inline; }
-  .shade { display: block; position: fixed; inset: 0; background: #211b183d; z-index: 4; }
+    .admin .mobile-menu {
+        display: inline-flex;
+    }
+
+    .rail, .rail .toggle {
+        display: none;
+    }
+
+    .rail.open {
+        display: flex;
+        width: 168px;
+        left: 12px;
+        background: var(--charcoal);
+    }
+
+    .rail span {
+        display: inline;
+    }
+
+    .shade {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: #211b183d;
+        z-index: 4;
+    }
 }
-@media (max-width: 360px) {
-  .tools span { display: none; }
-}
+
 @media (max-height: 420px) {
-  .rail { gap: 2px; }
-  .rail a, .rail button { height: 34px; }
+    .rail {
+        gap: 2px;
+    }
+
+    .rail a, .rail button {
+        height: 34px;
+    }
 }
-.overview { gap: 18px; margin-bottom: 22px; flex-wrap: wrap; }
-.overview p { color: #494039; margin-top: 5px; font-size: 13px; }
-.admin h1 { font-size: clamp(27px,2.4vw,44px); line-height: 1.2; letter-spacing: -.03em; font-weight: 600; }
-.admin h2 { font-size: 17px; font-weight: 600; line-height: 1.4; }
-.admin small { font-size: 12px; color: var(--muted); font-weight: 400; }
-.admin h2 small { font-size: 11px; border-radius: 10px; background: var(--cream); padding: 3px 7px; vertical-align: middle; }
-.review-link, .actions a { background: var(--action); color: white; border-radius: 26px; font-size: 13px; padding: 10px 16px; }
-.overview > div:first-child + .review-link { margin-left: auto; }
-.review-link:hover, .actions a:hover { background: var(--brand); color: white; }
-.stats { gap: 28px; margin-left: auto; }
-.stats a { align-items: baseline; }
-.stats strong { font-weight: 550; font-size: 24px; }
-.pane, .boards { background: #ffffffed; border-radius: 20px; padding: clamp(16px,1.4vw,26px); min-width: 0; }
-.admin .course-row h3 { font-size: 15px; }
-.admin .course-row p { font-size: 13px; }
+
+.overview {
+    gap: 18px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.overview p {
+    color: #494039;
+    margin-top: 5px;
+    font-size: 13px;
+}
+
+.admin h1 {
+    font-size: clamp(27px, 2.4vw, 44px);
+    line-height: 1.2;
+    letter-spacing: -.03em;
+    font-weight: 600;
+}
+
+.admin h2 {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.admin small {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.admin h2 small {
+    font-size: 11px;
+    border-radius: 10px;
+    background: var(--cream);
+    padding: 3px 7px;
+    vertical-align: middle;
+}
+
+.review-link, .actions a {
+    background: var(--action);
+    color: white;
+    border-radius: 26px;
+    font-size: 13px;
+    padding: 10px 16px;
+}
+
+.overview > div:first-child + .review-link {
+    margin-left: auto;
+}
+
+.review-link:hover, .actions a:hover {
+    background: var(--brand);
+    color: white;
+}
+
+.stats {
+    gap: 28px;
+    margin-left: auto;
+}
+
+.stats a {
+    align-items: baseline;
+}
+
+.stats strong {
+    font-weight: 550;
+    font-size: 24px;
+}
+
+.pane, .boards {
+    background: #ffffffed;
+    border-radius: 20px;
+    padding: clamp(16px, 1.4vw, 26px);
+    min-width: 0;
+}
+
+.admin .course-row h3 {
+    font-size: 15px;
+}
+
+.admin .course-row p {
+    font-size: 13px;
+}
+
 @supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
-  .console { background: #eddfd1f5; }
-  .toolbar { background: white; }
+    .console {
+        background: #eddfd1f5;
+    }
+
+    .toolbar {
+        background: white;
+    }
 }
-.data-motion .enter-leave-active { transition: opacity .16s, transform .16s ease-in, filter .16s; }
-.data-motion .enter-leave-to { opacity: 0; transform: scale(.965); filter: blur(6px); }
-.data-motion .console .overview { animation: data-in .32s ease-out backwards; }
+
+.data-motion .enter-leave-active {
+    transition: opacity .16s, transform .16s ease-in, filter .16s;
+}
+
+.data-motion .enter-leave-to {
+    opacity: 0;
+    transform: scale(.965);
+    filter: blur(6px);
+}
+
+.data-motion .console .overview {
+    animation: data-in .32s ease-out backwards;
+}
+
 .data-motion .console :is(.pane, .boards, .workspace-body > aside) {
-  animation: panel-in .52s cubic-bezier(.2,.8,.24,1) var(--stage, 0ms) backwards;
+    animation: panel-in .52s cubic-bezier(.2, .8, .24, 1) var(--stage, 0ms) backwards;
 }
+
 .data-motion :is(.bento .pane > *, .directory > .controls, .directory > .pagination, .boards > section) {
-  animation: data-in .48s cubic-bezier(.2,.78,.24,1)
-    calc(280ms + var(--stage, 0ms) + var(--item, 0ms)) backwards;
+    animation: data-in .48s cubic-bezier(.2, .78, .24, 1) calc(280ms + var(--stage, 0ms) + var(--item, 0ms)) backwards;
 }
+
 @keyframes panel-in {
-  from { opacity: 0; transform: translateY(24px) scale(.94); }
+    from {
+        opacity: 0;
+        transform: translateY(24px) scale(.94);
+    }
 }
+
 @keyframes data-in {
-  from { opacity: 0; transform: translateY(14px); }
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
 }
-@media (prefers-reduced-motion:no-preference) {
-  .metrics a:hover, .review-link:hover { transform: translateY(-2px); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .metrics a:hover, .review-link:hover {
+        transform: translateY(-2px);
+    }
 }
+
 @media (max-width: 1000px) {
 
-  .console { padding: 22px 46px 22px 20px; }
+    .console {
+        padding: 22px 46px 22px 20px;
+    }
 
 }
+
 @media (max-width: 700px) {
-  .admin { --frame: 8px; padding-block: 10px 14px; background-attachment: scroll; }
-  .console { border-radius: 24px; padding: 18px 10px; min-height: calc(100dvh - 150px); }
-  .toolbar { flex-wrap: wrap; gap: 10px; border-radius: 22px; margin-bottom: 10px; padding: 10px; }
-  .toolbar .brand { font-size: 16px; }
-  .tools { gap: 4px; }
-  .tools span { font-size: 12px; }
-  .quick-search { order: 3; width: 100%; }
+    .admin {
+        --frame: 8px;
+        padding-block: 10px 14px;
+        background-attachment: scroll;
+    }
+
+    .console {
+        border-radius: 24px;
+        padding: 18px 10px;
+        min-height: calc(100dvh - 150px);
+    }
+
+    .toolbar {
+        flex-wrap: wrap;
+        gap: 10px;
+        border-radius: 22px;
+        margin-bottom: 10px;
+        padding: 10px;
+    }
+
+    .toolbar .brand {
+        font-size: 16px;
+    }
+
+    .tools {
+        gap: 4px;
+    }
+
+    /* 窄屏下换行占满整行，恢复普通文档流，取消居中定位。 */
+    .quick-search {
+        position: static;
+        order: 3;
+        width: 100%;
+        transform: none;
+    }
 
 
+    .stats {
+        width: 100%;
+        justify-content: space-between;
+        gap: 4px;
+        font-size: 12px;
+    }
 
-  .stats { width: 100%; justify-content: space-between; gap: 4px; font-size: 12px; }
-  .stats strong { font-size: 18px; }
-  .review-link { padding: 8px 12px; }
-  .review-link svg:first-child { display: none; }
-  .overview { margin: 0 5px 16px; gap: 10px; }
-  .admin h1 { font-size: 22px; }
-  .admin h2 { font-size: 16px; }
-  .admin .search { padding: 6px 10px; }
-  .admin .search input { width: 100px; font-size: 12px; }
-  .admin .course-row { padding: 12px; gap: 8px; }
-  .admin .course-row div { flex-basis: 150px; }
-  .admin .course-row > svg { display: none; }
-  .admin .course-row .primary { padding: 8px 10px; }
+    .stats strong {
+        font-size: 18px;
+    }
+
+    .review-link {
+        padding: 8px 12px;
+    }
+
+    .review-link svg:first-child {
+        display: none;
+    }
+
+    .overview {
+        margin: 0 5px 16px;
+        gap: 10px;
+    }
+
+    .admin h1 {
+        font-size: 22px;
+    }
+
+    .admin h2 {
+        font-size: 16px;
+    }
+
+    .admin .search {
+        padding: 6px 10px;
+    }
+
+    .admin .search input {
+        width: 100px;
+        font-size: 12px;
+    }
+
+    .admin .course-row {
+        padding: 12px;
+        gap: 8px;
+    }
+
+    .admin .course-row div {
+        flex-basis: 150px;
+    }
+
+    .admin .course-row > svg {
+        display: none;
+    }
+
+    .admin .course-row .primary {
+        padding: 8px 10px;
+    }
 }
 
 @media (min-width: 1081px) and (max-height: 960px) {
-  .admin { --gap: 13px; padding-block: 12px 32px; }
-  .toolbar { margin-bottom: 12px; padding-block: 6px; }
-  .console { min-height: calc(100dvh - 106px); padding-block: 20px; }
-  .overview { margin-bottom: 16px; }
-  .bento .pane { padding: 16px; }
-  .bento .metrics { padding: 10px; }
-  .admin .timetable :is(td, th) { padding-block: 5px; }
-  .admin .timetable .portrait { width: 25px; }
-  .bento .disciplines > a { padding-block: 9px; }
-  .bento .summary, .bento .trend { gap: 10px; }
-  .bento .breakdown { padding-block: 8px; }
-  .bento .stack { height: 104px; }
+    .admin {
+        --gap: 13px;
+        padding-block: 12px 32px;
+    }
+
+    .toolbar {
+        margin-bottom: 12px;
+        padding-block: 6px;
+    }
+
+    .console {
+        min-height: calc(100dvh - 106px);
+        padding-block: 20px;
+    }
+
+    .overview {
+        margin-bottom: 16px;
+    }
+
+    .bento .pane {
+        padding: 16px;
+    }
+
+    .bento .metrics {
+        padding: 10px;
+    }
+
+    .admin .timetable :is(td, th) {
+        padding-block: 5px;
+    }
+
+    .admin .timetable .portrait {
+        width: 25px;
+    }
+
+    .bento .disciplines > a {
+        padding-block: 9px;
+    }
+
+    .bento .summary, .bento .trend {
+        gap: 10px;
+    }
+
+    .bento .breakdown {
+        padding-block: 8px;
+    }
+
+    .bento .stack {
+        height: 104px;
+    }
 }
+
 @media (min-width: 1081px) and (max-height: 839px) {
-  .console { padding-block: 14px; }
-  .admin h1 { font-size: 27px; }
-  .overview { margin-bottom: 12px; }
-  .bento .pane { padding-block: 12px; }
-  .bento .metrics { padding: 9px; gap: 8px; }
-  .bento .metrics a { padding-block: 8px; }
-  .bento .disciplines { gap: 7px; }
-  .bento .disciplines > a { padding-block: 7px; }
-  .bento .meter { margin-top: 8px; }
-  .bento .total { font-size: 34px; }
-  .admin .timetable :is(td, th) { padding-block: 4px; }
-  .timetable table { margin-top: 8px; }
-  .admin .timetable .portrait { width: 23px; }
-  .bento .stack { height: 90px; }
+    .console {
+        padding-block: 14px;
+    }
+
+    .admin h1 {
+        font-size: 27px;
+    }
+
+    .overview {
+        margin-bottom: 12px;
+    }
+
+    .bento .pane {
+        padding-block: 12px;
+    }
+
+    .bento .metrics {
+        padding: 9px;
+        gap: 8px;
+    }
+
+    .bento .metrics a {
+        padding-block: 8px;
+    }
+
+    .bento .disciplines {
+        gap: 7px;
+    }
+
+    .bento .disciplines > a {
+        padding-block: 7px;
+    }
+
+    .bento .meter {
+        margin-top: 8px;
+    }
+
+    .bento .total {
+        font-size: 34px;
+    }
+
+    .admin .timetable :is(td, th) {
+        padding-block: 4px;
+    }
+
+    .timetable table {
+        margin-top: 8px;
+    }
+
+    .admin .timetable .portrait {
+        width: 23px;
+    }
+
+    .bento .stack {
+        height: 90px;
+    }
 
 
+}
+
+/* 左下角平台署名标签，与用户端底部标签保持一致。 */
+.admin-foot {
+    margin-top: 14px;
+    padding: 14px 4px 0;
+    border-top: 1px solid #ffffff73;
+    font-size: 12.5px;
+    color: #7a6c62;
+}
+
+@media (max-width: 700px) {
+    .admin-foot {
+        margin-top: 10px;
+        padding-top: 10px;
+    }
 }
