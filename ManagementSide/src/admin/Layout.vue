@@ -8,6 +8,7 @@ import {useCourseSync} from '@/stores/courses'
 import {useNotificationStore} from '@/stores/notifications'
 import {logoutAdmin} from '@/api/adminAuth'
 import {notify} from '@/utils/notify'
+import {useSessionRenewal} from '@/composables/useSessionRenewal'
 import {dataMotion, expanded, loginMotion} from './preferences'
 import {navigation} from './workspace'
 import AccountMenu from './AccountMenu.vue'
@@ -19,6 +20,9 @@ const router = useRouter()
 const user = useUserStore()
 useCourseSync()
 const notifications = useNotificationStore()
+
+// 页面停留编辑且长时间没有业务请求时，也按最近的操作持续为登录会话续期。
+useSessionRenewal()
 const notificationsOpen = ref(false)
 const mobileOpen = ref(false)
 const passwordDialog = ref<InstanceType<typeof PasswordDialog>>()

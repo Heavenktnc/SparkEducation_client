@@ -7,7 +7,7 @@ import WeChatIcon from '@/components/WeChatIcon.vue'
 import Brand from '@/components/Brand.vue'
 import {authErrorMessage, loginAdmin} from '@/api/adminAuth'
 import {useUserStore} from '@/stores/user'
-import {setToken} from '@/utils/auth'
+import {setToken, takeLogoutNotice} from '@/utils/auth'
 import {canRemember, forgetLogin, readLegacyAccount, readRememberedLogin, rememberLogin} from '@/utils/rememberLogin'
 import {notify} from '@/utils/notify'
 import {loginMotion} from '../preferences'
@@ -47,6 +47,11 @@ const hour = new Date().getHours()
 const greeting = hour < 5 ? '夜深了' : hour < 11 ? '早上好' : hour < 14 ? '中午好' : hour < 18 ? '下午好' : '晚上好'
 const router = useRouter()
 const user = useUserStore()
+// 登录失效会整页跳转到登录页，内存中的状态已清空，从会话存储取出退出原因展示一次。
+const logoutNotice = takeLogoutNotice()
+if (logoutNotice) {
+  user.sessionError = logoutNotice
+}
 const username = ref(readLegacyAccount())
 const remember = ref(canRemember && Boolean(username.value))
 const password = ref('')

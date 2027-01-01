@@ -1,4 +1,5 @@
 import {isAxiosError} from 'axios'
+import {SESSION_EXPIRED_MESSAGE} from '@/utils/auth'
 import {request} from '@/utils/request'
 
 interface LoginToken {
@@ -34,7 +35,7 @@ export function authErrorMessage(cause: unknown, session = false): string {
             case 400:
                 return '请检查账号和密码格式。'
             case 401:
-                return session ? '登录已失效，请重新登录。' : '账号或密码错误，请重新输入。'
+                return session ? SESSION_EXPIRED_MESSAGE : '账号或密码错误，请重新输入。'
             case 403:
                 return '当前请求无权访问管理台。'
             case 404:
@@ -80,7 +81,7 @@ export function passwordErrorMessage(cause: unknown): string {
             case 400:
                 return '请检查当前密码是否正确，新密码需为 8 至 128 个字符。'
             case 401:
-                return '登录已失效，请重新登录。'
+                return SESSION_EXPIRED_MESSAGE
             case 403:
                 return '当前账号没有修改权限。'
             case 404:
