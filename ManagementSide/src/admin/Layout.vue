@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import {nextTick, reactive, ref, watch} from 'vue'
+import {nextTick, onMounted, onUnmounted, reactive, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {Bell, LogOut, Search, ArrowUpRight, X, PanelRightOpen, PanelRightClose, Menu} from 'lucide-vue-next'
 import Brand from '@/components/Brand.vue'
 import {useUserStore} from '@/stores/user'
-import {useCourseSync} from '@/stores/courses'
 import {useNotificationStore} from '@/stores/notifications'
 import {logoutAdmin} from '@/api/adminAuth'
 import {notify} from '@/utils/notify'
@@ -18,11 +17,24 @@ import ProfileDialog from './ProfileDialog.vue'
 
 const router = useRouter()
 const user = useUserStore()
-useCourseSync()
 const notifications = useNotificationStore()
 
 // 页面停留编辑且长时间没有业务请求时，也按最近的操作持续为登录会话续期。
 useSessionRenewal()
+
+/** 刷新待审核课程通知，窗口重新聚焦时同步最新提交，便于及时处理审核。 */
+function refreshPending() {
+  void notifications.refreshPending()
+}
+
+onMounted(() => {
+  refreshPending()
+  window.addEventListener('focus', refreshPending)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('focus', refreshPending)
+})
 const notificationsOpen = ref(false)
 const mobileOpen = ref(false)
 const passwordDialog = ref<InstanceType<typeof PasswordDialog>>()
@@ -76,7 +88,10 @@ watch(router.currentRoute, closeMenu)
 const query = ref('')
 
 function search() {
-  router.push({path: '/catalog', query: query.value ? {q: query.value} : {}})
+  // 已处于课程某个分页时在当前页内搜索，其他页面默认搜索已发布课程。
+  const current = router.currentRoute.value
+  const path = current.meta.courseScope ? current.path : '/catalog/published'
+  router.push({path, query: query.value ? {q: query.value} : {}})
   query.value = ''
 }
 
@@ -127,7 +142,7 @@ async function logout() {
       <Brand/>
       <form class="quick-search" role="search" @submit.prevent="search">
         <Search :size="16"/>
-        <input v-model.trim="query" placeholder="搜索已发布课程或方向" aria-label="搜索已发布课程或方向"/>
+        <input v-model.trim="query" placeholder="搜索课程名称" aria-label="搜索课程名称"/>
         <button v-if="query" type="button" aria-label="清空" @click="query = ''">
           <X :size="16"/>
         </button>

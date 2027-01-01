@@ -171,10 +171,11 @@ function blur(event: FocusEvent) {
       <span>{{ currentLabel }}</span>
       <ChevronDown :size="15" aria-hidden="true"/>
     </button>
+    <!-- 选项按下时阻止默认聚焦行为，避免触发按钮 focusout 先把菜单收起导致点击落空。 -->
     <ul v-if="open" :id="listId" ref="menu" class="menu" role="listbox" :aria-label="label">
       <li v-for="(item, index) in options" :id="optionId(index)" :key="String(item.value)" role="option"
           :aria-selected="item.value === model" :data-active="index === active"
-          @pointerenter="active = index" @click="choose(item)">
+          @pointerenter="active = index" @mousedown.prevent @click="choose(item)">
         <span>{{ item.label }}</span>
         <Check v-if="item.value === model" :size="15" aria-hidden="true"/>
       </li>

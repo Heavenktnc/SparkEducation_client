@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onUnmounted, ref, watch} from 'vue'
+import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
 import {useRoute} from 'vue-router'
 import {
   ArrowUpRight,
@@ -11,18 +11,47 @@ import {
   Search,
   Sparkles
 } from 'lucide-vue-next'
-import {useCourses} from '@/stores/courses'
+import {listAdminCourses, type AdminCourseListItem} from '@/api/adminCourses'
+import {levelLabel} from '../course/courseMeta'
 import Portrait from '../Portrait.vue'
 import {lessons} from '../workspace'
 import DuskLandscape from './DuskLandscape.vue'
 
-const {published, pending, submissions} = useCourses()
 const route = useRoute()
 
 const status = ref('全部')
 const query = ref(String(route.query.q ?? ''))
 const selected = ref(lessons[0])
 const inspector = ref<HTMLElement>()
+
+/** 课程统计和已发布课程目录来自课程管理接口，接口失败时回退为 0 与空列表，不影响课表示例展示。 */
+const publishedTotal = ref(0)
+const pendingTotal = ref(0)
+const submittedTotal = ref(0)
+const publishedList = ref<AdminCourseListItem[]>([])
+
+async function loadCourses() {
+  try {
+    const [published, pending, all] = await Promise.all([
+      listAdminCourses({status: 'PUBLISHED', size: 100}),
+      listAdminCourses({status: 'PENDING', size: 1}),
+      listAdminCourses({size: 1}),
+    ])
+    publishedTotal.value = published.total
+    pendingTotal.value = pending.total
+    submittedTotal.value = all.total
+    publishedList.value = published.records
+  } catch {
+    publishedTotal.value = 0
+    pendingTotal.value = 0
+    submittedTotal.value = 0
+    publishedList.value = []
+  }
+}
+
+onMounted(() => {
+  void loadCourses()
+})
 
 function selectLesson(item: typeof lessons[number]) {
   selected.value = item
@@ -45,9 +74,11 @@ const sessions = computed(() => lessons.map(item => {
   const elapsed = (now.value.getHours() - hour) * 60 + now.value.getMinutes() - minute
   return {...item, state: elapsed < 0 ? '未开始' : elapsed < 60 ? '进行中' : '已结束'}
 }).filter(item => status.value === '全部' || item.state === status.value))
-const catalog = computed(() => published.value.filter(course =>
-    (course.title + course.topic).toLowerCase().includes(query.value.trim().toLowerCase()),
-))
+const catalog = computed(() => {
+  const term = query.value.trim().toLowerCase()
+  return publishedList.value.filter(course =>
+      (course.title + (course.categoryName ?? '')).toLowerCase().includes(term))
+})
 </script>
 
 <template>
@@ -57,13 +88,13 @@ const catalog = computed(() => published.value.filter(course =>
       <RouterLink v-if="route.path === '/schedule'" class="review-link" to="/teachers">教师管理
         <ArrowUpRight :size="15"/>
       </RouterLink>
-      <RouterLink v-else class="review-link" to="/courses">课程审核
+      <RouterLink v-else class="review-link" to="/catalog/pending">课程审核
         <ArrowUpRight :size="15"/>
       </RouterLink>
       <div class="stats">
-        <RouterLink to="/catalog"><strong>{{ published.length }}</strong>已发布</RouterLink>
-        <RouterLink to="/courses"><strong>{{ submissions.length }}</strong>已提交</RouterLink>
-        <RouterLink to="/courses"><strong>{{ pending.length }}</strong>待审核</RouterLink>
+        <RouterLink to="/catalog/published"><strong>{{ publishedTotal }}</strong>已发布</RouterLink>
+        <RouterLink to="/catalog/published"><strong>{{ submittedTotal }}</strong>已提交</RouterLink>
+        <RouterLink to="/catalog/pending"><strong>{{ pendingTotal }}</strong>待审核</RouterLink>
       </div>
     </div>
 
@@ -99,10 +130,11 @@ const catalog = computed(() => published.value.filter(course =>
               <Search :size="16"/>
               <input v-model="query" placeholder="搜索课程或方向" aria-label="搜索课程或方向"/></label>
           </div>
-          <article v-for="item in catalog" :key="item.id" class="course-row">
+          <article v-for="item in catalog" :key="item.courseId" class="course-row">
             <BookOpen :size="20"/>
             <div><h3>{{ item.title }}</h3>
-              <p>{{ item.topic }} · {{ item.level }} · {{ item.lessons }} 课时</p></div>
+              <p>{{ item.categoryName || '未分类' }} · {{ levelLabel(item.level) }} · {{ item.lessonCount }} 课时</p>
+            </div>
           </article>
           <p v-if="!catalog.length" class="empty">没有匹配的课程</p>
         </section>
@@ -131,14 +163,14 @@ const catalog = computed(() => published.value.filter(course =>
             <BookOpen :size="16"/>
             {{ selected.room }} 教室
           </p>
-          <RouterLink to="/courses">
+          <RouterLink to="/catalog/pending">
             <ClipboardCheck :size="18"/>
-            课程审核 <b>{{ pending.length }}</b>
+            课程审核 <b>{{ pendingTotal }}</b>
             <ChevronRight :size="15"/>
           </RouterLink>
-          <RouterLink to="/catalog">
+          <RouterLink to="/catalog/published">
             <BookOpen :size="18"/>
-            课程目录 <b>{{ published.length }}</b>
+            课程目录 <b>{{ publishedTotal }}</b>
             <ChevronRight :size="15"/>
           </RouterLink>
         </div>

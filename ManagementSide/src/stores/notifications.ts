@@ -1,6 +1,7 @@
 import {computed, ref} from 'vue'
 import {defineStore} from 'pinia'
-import {useCourses} from './courses'
+import {listAdminCourses, type AdminCourseListItem} from '@/api/adminCourses'
+import {formatDateTime} from '@/admin/course/courseMeta'
 
 export type NoticeType = 'review' | 'system' | 'security'
 
@@ -36,20 +37,31 @@ const systemNotices = [
 ]
 
 export const useNotificationStore = defineStore('notifications', () => {
-    const {pending} = useCourses()
+    // 待审核课程由课程列表接口获取，接口失败时保留上次结果，避免在通知区域重复报错。
+    const pendingCourses = ref<AdminCourseListItem[]>([])
     // 仅记录本次会话内已读的通知，刷新页面后重新计算未读状态。
     const readIds = ref<string[]>([])
 
+    /** 拉取待审核课程用于生成审核通知，由布局在进入页面和窗口重新聚焦时触发。 */
+    async function refreshPending() {
+        try {
+            const result = await listAdminCourses({status: 'PENDING', size: 20})
+            pendingCourses.value = result.records
+        } catch {
+            // 通知获取失败不打扰当前页面，课程列表页会自行展示加载失败提示和重试入口。
+        }
+    }
+
     /** 待审核课程实时映射为待审核通知，课程被处理后通知自动消失。 */
     const notices = computed<Notice[]>(() => [
-        ...pending.value.map((course) => ({
-            id: `review-${course.id}`,
+        ...pendingCourses.value.map((course) => ({
+            id: `review-${course.courseId}`,
             type: 'review' as const,
             title: '新课程待审核',
             body: `《${course.title}》已提交审核，请尽快处理。`,
-            time: '待处理',
-            unread: !readIds.value.includes(`review-${course.id}`),
-            to: '/courses',
+            time: formatDateTime(course.submittedTime),
+            unread: !readIds.value.includes(`review-${course.courseId}`),
+            to: '/catalog/pending',
             action: '去审核',
         })),
         ...systemNotices.map((notice) => ({
@@ -72,5 +84,5 @@ export const useNotificationStore = defineStore('notifications', () => {
         readIds.value = [...merged]
     }
 
-    return {notices, unread, markRead, markAllRead}
+    return {notices, unread, markRead, markAllRead, refreshPending}
 })

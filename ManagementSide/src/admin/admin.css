@@ -759,3 +759,137 @@
         padding-top: 10px;
     }
 }
+
+/* ---------- 课程审核共享样式：状态标签、可选胶囊与开关 ---------- */
+
+/* 审核模块通用标签：圆角胶囊 + 前置圆点，tone-* 控制配色，与课程列表状态标签保持一致。 */
+.rv-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: nowrap;
+    background: #f3efe9;
+    color: #5b534c;
+}
+
+.rv-tag::before {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.rv-tag.plain::before {
+    display: none;
+}
+
+.rv-tag.tone-warning {
+    background: #fff0d8;
+    color: #9a5a08;
+}
+
+.rv-tag.tone-success {
+    background: #defff0b5;
+    color: #075f50;
+}
+
+.rv-tag.tone-danger {
+    background: #ffe6e0;
+    color: #a3341f;
+}
+
+.rv-tag.tone-info {
+    background: #e8f0fe;
+    color: #2b4f9c;
+}
+
+/* 多选/单选胶囊：默认浅底描边，选中后主题橙填充。 */
+.rv-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border: 1px solid #e2c8b3b3;
+    border-radius: 999px;
+    background: #ffffffb8;
+    color: #5d524b;
+    font-size: 12.5px;
+    line-height: 1.5;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.rv-chip:hover:not(:disabled) {
+    border-color: #d6b399;
+    background: #fff;
+    color: var(--brand);
+}
+
+.rv-chip.active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 3px 10px #e06a2b33;
+}
+
+.rv-chip.active:hover:not(:disabled) {
+    color: #fff;
+}
+
+.rv-chip:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* 设置页开关：按钮形态的滑动开关，aria-checked 控制高亮与滑块位置。 */
+.rv-switch {
+    position: relative;
+    flex: none;
+    width: 46px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid #d9c2b1;
+    border-radius: 999px;
+    background: #efe4da;
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease;
+}
+
+.rv-switch::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 5px #35200d33;
+    transition: transform .2s cubic-bezier(.2, .8, .2, 1);
+}
+
+.rv-switch[aria-checked='true'] {
+    border-color: var(--accent);
+    background: var(--accent);
+}
+
+.rv-switch[aria-checked='true']::after {
+    transform: translateX(20px);
+}
+
+.rv-switch:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.rv-switch:focus-visible {
+    outline: 3px solid var(--spark);
+    outline-offset: 2px;
+}

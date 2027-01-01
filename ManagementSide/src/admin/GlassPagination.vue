@@ -5,8 +5,16 @@ import {ClickOutside as vClickOutside} from 'element-plus'
 
 const page = defineModel<number>('page', {required: true})
 const pageSize = defineModel<number>('pageSize', {required: true})
-defineProps<{ pages: number; total: number; noun: string }>()
-const sizes = [10, 50, 100, 200, 500]
+const props = withDefaults(defineProps<{
+  pages: number;
+  total: number;
+  noun: string;
+  measure?: string;
+  sizes?: number[]
+}>(), {
+  measure: '位',
+  sizes: () => [10, 50, 100, 200, 500],
+})
 const open = ref(false)
 const trigger = ref<HTMLButtonElement>()
 const menu = ref<HTMLElement>()
@@ -22,13 +30,13 @@ function dismiss() {
 
 function focusOption(index: number) {
   const options = menu.value?.querySelectorAll('button')
-  options?.[(index + sizes.length) % sizes.length]?.focus()
+  options?.[(index + props.sizes.length) % props.sizes.length]?.focus()
 }
 
 async function show() {
   open.value = true
   await nextTick()
-  focusOption(sizes.indexOf(pageSize.value))
+  focusOption(props.sizes.indexOf(pageSize.value))
 }
 
 function choose(size: number) {
@@ -43,7 +51,7 @@ function onFocusOut(event: FocusEvent) {
 
 <template>
   <nav class="pagination" aria-label="分页">
-    <span class="record-count" aria-live="polite">共 <span :key="total" class="data-number">{{ total }}</span> 位{{ noun }}</span>
+    <span class="record-count" aria-live="polite">共 <span :key="total" class="data-number">{{ total }}</span> {{ measure }}{{ noun }}</span>
     <div v-click-outside="close" class="picker" @focusout="onFocusOut" @keydown.esc.stop.prevent="dismiss">
       <button ref="trigger" class="glass size" aria-haspopup="listbox" :aria-expanded="open"
               :aria-label="'每页展示条数，当前 ' + pageSize + ' 条'" @mousedown.prevent
@@ -54,7 +62,7 @@ function onFocusOut(event: FocusEvent) {
       <Transition name="float">
         <div v-if="open" ref="menu" class="glass options" role="listbox" aria-label="每页展示条数"
              @keydown.home.prevent="focusOption(0)" @keydown.end.prevent="focusOption(-1)">
-          <button v-for="(size, i) in sizes" :key="size" role="option" :aria-selected="size === pageSize"
+          <button v-for="(size, i) in props.sizes" :key="size" role="option" :aria-selected="size === pageSize"
                   tabindex="-1" @keydown.down.prevent="focusOption(i + 1)" @keydown.up.prevent="focusOption(i - 1)"
                   @mousedown.prevent @click="choose(size)">
             {{ size }} 条/页

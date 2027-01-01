@@ -3,7 +3,6 @@ import {defineConfig, type ProxyOptions} from 'vite'
 import vue from '@vitejs/plugin-vue'
 import {apiPrefix} from '../config/http.json'
 import {gatewayProxy} from '../config/httpProxy'
-import {demoApi} from './demoApi'
 
 export default defineConfig(() => {
     const proxy: Record<string, ProxyOptions> = {
@@ -21,7 +20,7 @@ export default defineConfig(() => {
         },
     }
     return {
-        plugins: [vue(), demoApi(gatewayProxy.target)],
+        plugins: [vue()],
         resolve: {alias: {'@': fileURLToPath(new URL('./src', import.meta.url))}},
         server: {port: 5174, strictPort: true, proxy},
         preview: {port: 4174, strictPort: true, proxy},

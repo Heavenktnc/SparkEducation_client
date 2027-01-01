@@ -19,13 +19,11 @@ pnpm dev
 
 1. 启动 MySQL、Redis、spark-master 和 spark-gateway。网关与业务服务使用相同的 `SPARK_JWT_KEY` 和 Redis，网关监听 8080。认证数据源和密钥配置见后端 README。
 2. 开发和预览服务与用户端共用 [网关地址、接口前缀和请求超时](../config/http.json)，字段含义见 [共享配置说明](../README.md#共享网关和请求超时)。前端不会启动后端或切换到备用服务。若本地 8100 被占用，需将 spark-master 的监听端口与 local 网关中的 spark-services 实例端口同步调整。
-3. `demoApi.ts` 仅在本机开发和预览时处理课程审核接口 `/api/admin/submissions`，每次请求先通过网关验证管理员会话。两个项目通过 Node 用户主目录下的 `.spark-education-demo.sqlite` 共享示例课程，可用 `SPARK_DEMO_DB` 指定文件。
-
-启动前设置 `$env:SPARK_DEMO = '0'` 可将课程审核也切换到网关。该开关不影响认证。生产构建不包含演示服务。
+3. 课程管理分为三个页面：`/catalog/published` 已发布课程、`/catalog/pending` 待审批课程、`/catalog/drafts` 草稿箱（汇总草稿、已退回、已下架），列表统一复用 `Courses.vue`，`/catalog/:courseId` 为编辑页；直接调用管理台课程接口，不再提供本地 SQLite 演示数据；使用前需先在开发库执行后端 `docs/sql/course_management.sql` 建表并初始化分类。旧 `/catalog` 会按 `status` 参数重定向到对应页面，`/courses` 重定向到 `/catalog/pending`。
 
 ## 正式接口约定
 
-Java 服务已提供登录、会话校验、修改密码和退出接口，课程审核接口仍待实现。响应使用统一的 `{ code, message, data }` 结构，成功码为 200。受保护请求接近令牌到期时，网关会在响应头 `X-Refreshed-Token` 返回续签后的令牌，前端请求层自动保存；页面有主动操作时还会定期通过 `GET /api/admin/session` 触发续期，无需额外刷新接口。页面闲置到令牌过期时会主动清理登录态并提示退出原因；接口返回 401 时请求层同样会带上原因返回登录页。
+Java 服务已提供登录、会话校验、修改密码、退出、用户管理和课程管理接口。响应使用统一的 `{ code, message, data }` 结构，成功码为 200。受保护请求接近令牌到期时，网关会在响应头 `X-Refreshed-Token` 返回续签后的令牌，前端请求层自动保存；页面有主动操作时还会定期通过 `GET /api/admin/session` 触发续期，无需额外刷新接口。页面闲置到令牌过期时会主动清理登录态并提示退出原因；接口返回 401 时请求层同样会带上原因返回登录页。
 
 悬停右上角头像或名称，触屏点击头像，键盘聚焦后按方向下键，即可选择“修改密码”。新密码为 8 至 128 个字符，不能全为空白或与当前密码相同。成功后本站清除记住的凭证并返回登录页，其他设备的旧会话在下次校验时失效。
 
@@ -35,5 +33,28 @@ Java 服务已提供登录、会话校验、修改密码和退出接口，课程
 | GET /api/admin/session | 使用 Bearer 令牌获取 username 和包含 ADMIN 的 roles |
 | POST /api/admin/password | 使用 Bearer 令牌及 currentPassword、newPassword 修改自己的密码 |
 | POST /api/admin/logout | 撤销会话 |
-| GET /api/admin/submissions | 查询课程提交记录 |
-| POST /api/admin/submissions | 输入 id、status，审核并返回更新后的记录 |
+| GET /api/admin/users | 查询用户列表 |
+| POST /api/admin/users | 新增用户 |
+| PUT /api/admin/users/{userId} | 编辑用户资料 |
+| PATCH /api/admin/users/{userId}/status | 启用或禁用用户 |
+| GET /api/admin/courses | 分页查询课程列表，支持 page、size、keyword、categoryId、level、status（可逗号分隔多个状态）、teacherId |
+| POST /api/admin/courses | 新建草稿课程 |
+| GET /api/admin/courses/{courseId} | 查询课程详情（含按顺序排列的章节与课时） |
+| PUT /api/admin/courses/{courseId} | 编辑课程基本信息（仅草稿、已退回、已下架） |
+| DELETE /api/admin/courses/{courseId} | 逻辑删除课程及其章节课时（仅草稿、已退回） |
+| POST /api/admin/courses/{courseId}/publish | 发布课程（需至少一个章节和一个课时） |
+| POST /api/admin/courses/{courseId}/offline | 下架已发布课程 |
+| GET /api/admin/course-categories | 查询全部分类及课程数量 |
+| POST /api/admin/course-categories | 新增分类 |
+| PUT /api/admin/course-categories/{categoryId} | 修改分类名称与排序 |
+| PATCH /api/admin/course-categories/{categoryId}/status?enabled=false | 启用或停用分类 |
+| POST /api/admin/course-reviews/{taskId}/assign?assigneeId={userId} | 指派或转交审核任务 |
+| POST /api/admin/course-reviews/{taskId}/decision | 提交审核决定，decision 为 APPROVE 或 REJECT，按决定携带检查清单、意见或原因码 |
+| POST /api/admin/courses/{courseId}/chapters | 新增章节 |
+| PUT /api/admin/courses/{courseId}/chapters/order | 按 ids 重排全部章节 |
+| PUT /api/admin/courses/{courseId}/chapters/{chapterId} | 编辑章节名称 |
+| DELETE /api/admin/courses/{courseId}/chapters/{chapterId} | 删除章节及其下课时 |
+| POST /api/admin/courses/{courseId}/chapters/{chapterId}/lessons | 新增课时 |
+| PUT /api/admin/courses/{courseId}/chapters/{chapterId}/lessons/order | 按 ids 重排章节内全部课时 |
+| PUT /api/admin/courses/{courseId}/chapters/{chapterId}/lessons/{lessonId} | 编辑课时 |
+| DELETE /api/admin/courses/{courseId}/chapters/{chapterId}/lessons/{lessonId} | 删除课时 |
