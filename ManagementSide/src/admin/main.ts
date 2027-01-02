@@ -13,13 +13,16 @@ const catalog = () => import('./views/Courses.vue')
 const editor = () => import('./views/CourseEditor.vue')
 const reviewWorkspace = () => import('./views/ReviewWorkspace.vue')
 const reviewSettings = () => import('./views/ReviewSettings.vue')
+const settings = () => import('./views/Settings.vue')
+const tools = () => import('./views/SystemTools.vue')
 const pages = {
     '/': overview,
     '/users': directory,
     '/teachers': directory,
     '/catalog': catalog,
     '/orders': management,
-    '/settings': management,
+    '/tools': tools,
+    '/settings': settings,
 }
 
 /** 旧课程管理地址按 status 查询参数分流到对应状态页面，未指定状态时默认进入待审批，其余筛选参数原样保留。 */

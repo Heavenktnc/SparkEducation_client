@@ -1,4 +1,4 @@
-import {BookOpen, GraduationCap, LayoutGrid, Settings, ShoppingBag, Users} from 'lucide-vue-next'
+import {BookOpen, GraduationCap, LayoutGrid, Settings, ShoppingBag, Users, Wrench} from 'lucide-vue-next'
 
 export const navigation = [
     {path: '/', label: '数据看板', icon: LayoutGrid},
@@ -6,6 +6,7 @@ export const navigation = [
     {path: '/teachers', label: '教师管理', icon: GraduationCap},
     {path: '/catalog', label: '课程管理', icon: BookOpen},
     {path: '/orders', label: '订单管理', icon: ShoppingBag},
+    {path: '/tools', label: '系统工具', icon: Wrench},
     {path: '/settings', label: '系统设置', icon: Settings},
 ] as const
 

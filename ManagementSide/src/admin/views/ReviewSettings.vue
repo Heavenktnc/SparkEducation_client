@@ -115,6 +115,7 @@ const HIGH_RISK_FIELDS = new Set(['reviewerUserIds', 'allowSelfReview', 'allowSu
 /** 变更记录分页选项。 */
 const LOG_PAGE_SIZES = [5, 10, 20]
 
+const props = withDefaults(defineProps<{ embedded?: boolean }>(), {embedded: false})
 const settingsStore = useReviewSettingsStore()
 
 const settings = ref<ReviewSettings | null>(null)
@@ -596,8 +597,8 @@ onBeforeRouteLeave(async () => {
 </script>
 
 <template>
-  <section class="settings-page">
-    <div class="overview">
+  <section class="settings-page" :class="{ embedded: props.embedded }">
+    <div v-if="!props.embedded" class="overview">
       <div>
         <h1>审核设置</h1>
         <p>配置可审核管理员、回避规则、审核时限与双审条件；修改后对之后新提交的课程生效，在途任务保持提交时的策略与时限。</p>
@@ -612,6 +613,12 @@ onBeforeRouteLeave(async () => {
           刷新设置
         </button>
       </div>
+    </div>
+    <div v-else class="embedded-toolbar">
+      <button type="button" class="ghost" :disabled="loading" @click="reloadFromServer">
+        <RefreshCw :size="14" aria-hidden="true"/>
+        刷新设置
+      </button>
     </div>
 
     <div v-if="loading" class="pane state-pane">
@@ -904,6 +911,16 @@ onBeforeRouteLeave(async () => {
   flex-direction: column;
   gap: 14px;
   padding-bottom: 12px;
+}
+
+.settings-page.embedded {
+  gap: 12px;
+  padding-bottom: 0;
+}
+
+.embedded-toolbar {
+  display: flex;
+  justify-content: flex-end;
 }
 
 .head-actions {

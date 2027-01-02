@@ -2,6 +2,15 @@
 import {ref, watch} from 'vue'
 import {announce, type Announcement} from '@/api/notifications'
 import {notify} from '@/utils/notify'
+import GlassSelect from './GlassSelect.vue'
+
+/** 公告收件范围下拉选项，统一交给 GlassSelect 渲染。 */
+const AUDIENCE_OPTIONS = [
+  {label: '指定用户', value: 'IDS'},
+  {label: '学生', value: 'STUDENT'},
+  {label: '教师', value: 'TEACHER'},
+  {label: '全部启用用户', value: 'ALL'},
+] as const
 
 const emit = defineEmits<{ sent: [] }>()
 const title = ref('')
@@ -56,14 +65,10 @@ async function submit() {
 <template>
   <form class="compose" @submit.prevent="submit">
     <fieldset :disabled="busy">
-      <label>收件范围
-        <select v-model="audience">
-          <option value="IDS">指定用户</option>
-          <option value="STUDENT">学生</option>
-          <option value="TEACHER">教师</option>
-          <option value="ALL">全部启用用户</option>
-        </select>
-      </label>
+      <div class="field-group">
+        <span class="field-label">收件范围</span>
+        <GlassSelect v-model="audience" :options="AUDIENCE_OPTIONS" label="收件范围" class="audience-select"/>
+      </div>
       <label v-if="audience !== 'ALL'">用户编号{{ audience === 'IDS' ? '' : '（选填，与角色取交集）' }}
         <textarea v-model="recipients" rows="2" placeholder="多个编号用逗号或空格分隔，最多 200 个"/>
       </label>
@@ -96,7 +101,7 @@ fieldset {
   min-width: 0;
 }
 
-label {
+label, .field-group {
   display: grid;
   gap: 7px;
   margin-bottom: 16px;
@@ -104,7 +109,11 @@ label {
   font-weight: 600;
 }
 
-input, textarea, select {
+.field-group :deep(.audience-select) {
+  width: 100%;
+}
+
+input, textarea {
   width: 100%;
   font: inherit;
   font-weight: 400;
