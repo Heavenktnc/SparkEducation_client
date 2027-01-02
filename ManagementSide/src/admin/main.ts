@@ -19,7 +19,6 @@ const pages = {
     '/teachers': directory,
     '/catalog': catalog,
     '/orders': management,
-    '/reports': overview,
     '/settings': management,
 }
 
@@ -94,6 +93,7 @@ bootstrap(createAppRouter([
             },
             {path: 'catalog/:courseId', component: editor, meta: {title: '课程编辑', section: '/catalog'}},
             {path: 'schedule', component: dashboard, meta: {title: '今日课表', section: '/teachers'}},
+            {path: 'reports', redirect: '/'},
             {path: 'courses', redirect: {path: '/catalog/pending'}},
         ],
     },
