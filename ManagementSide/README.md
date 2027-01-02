@@ -58,3 +58,11 @@ Java 服务已提供登录、会话校验、修改密码、退出、用户管理
 | PUT /api/admin/courses/{courseId}/chapters/{chapterId}/lessons/order | 按 ids 重排章节内全部课时 |
 | PUT /api/admin/courses/{courseId}/chapters/{chapterId}/lessons/{lessonId} | 编辑课时 |
 | DELETE /api/admin/courses/{courseId}/chapters/{chapterId}/lessons/{lessonId} | 删除课时 |
+
+## 站内通知
+
+点击右上角铃铛打开右侧三栏通知抽屉，可拖动左边缘调整宽度。左侧选择通知类型和搜索标题或正文，中间按已读状态筛选和翻页，点击通知后在右侧阅读全文并标为已读。详情中可确认删除单条通知，仅影响自己的收件箱。审核任务通过详情按钮进入。超级管理员可以点击「发送用户通知」，选择全部启用账号、教师、学生或指定编号，预览人数后确认。管理员使用 /api/admin/notifications，公告仅投递到用户端收件箱。请先部署后端通知表。
+
+勾选通知或全选本页后，可批量标为已读或确认后批量删除。翻页清空选择，新通知不会自动勾选。
+
+登录后通过同源 `/api/ws/notifications` 同步新通知和已读状态。断线自动重连并补拉收件箱。生产代理需支持 WebSocket 升级，HTTPS 站点使用 WSS。心跳与重连配置见 [共享配置](../README.md)。

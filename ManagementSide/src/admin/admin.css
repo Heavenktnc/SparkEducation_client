@@ -123,14 +123,23 @@
     color: var(--brand);
 }
 
-.tools i {
+.bell-count {
     position: absolute;
-    width: 8px;
-    height: 8px;
+    top: -4px;
+    left: 19px;
+    min-width: 17px;
+    padding: 0 4px;
+    border-radius: 9px;
     background: var(--flame);
-    border-radius: 50%;
-    right: 7px;
-    top: 7px;
+    box-shadow: 0 0 0 1.5px white;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 17px;
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: none;
 }
 
 /* 搜索框相对工具栏居中，不随左右两侧内容宽度变化而偏移。 */

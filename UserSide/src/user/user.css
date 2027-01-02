@@ -394,3 +394,24 @@ footer {
         font-size: 18px;
     }
 }
+
+@media (max-width: 960px) {
+    .top-inner {
+        gap: 2%;
+    }
+
+    nav {
+        gap: 15px;
+    }
+
+    nav a, .console {
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 680px) {
+    nav {
+        justify-content: space-between;
+        gap: 4px;
+    }
+}

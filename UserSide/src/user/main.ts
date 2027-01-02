@@ -12,6 +12,10 @@ bootstrap(createAppRouter('/', [{
         {path: 'courses', name: 'courses', component: catalog, meta: {title: '课程中心'}},
         {path: 'learning', name: 'learning', component: catalog, meta: {title: '我的学习'}},
         {path: 'teaching', component: () => import('./views/Teaching.vue'), meta: {title: '教师工作台'}},
+        {
+            path: 'notifications', name: 'notifications', component: () => import('./views/Notifications.vue'),
+            meta: {title: '我的通知', requiresAuth: true},
+        },
         {path: 'login', name: 'login', component: () => import('./views/Login.vue'), meta: {title: '登录'}},
     ],
 }]))

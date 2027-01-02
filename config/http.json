@@ -1,5 +1,7 @@
 {
   "gatewayUrl": "http://127.0.0.1:8080",
   "apiPrefix": "/api",
-  "timeoutMs": 1800000
+  "timeoutMs": 1800000,
+  "heartbeatMs": 25000,
+  "reconnectMaxMs": 30000
 }

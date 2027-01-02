@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import {nextTick, onMounted, onUnmounted, reactive, ref, watch} from 'vue'
+import {connectInbox} from '../../../config/notificationSocket'
+import {getToken} from '@/utils/auth'
+import {computed, nextTick, onMounted, onUnmounted, reactive, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {Bell, LogOut, Search, ArrowUpRight, X, PanelRightOpen, PanelRightClose, Menu} from 'lucide-vue-next'
 import Brand from '@/components/Brand.vue'
@@ -18,22 +20,27 @@ import ProfileDialog from './ProfileDialog.vue'
 const router = useRouter()
 const user = useUserStore()
 const notifications = useNotificationStore()
+const bellLabel = computed(() => notifications.unread ? `系统通知，${notifications.unread} 条未读` : '系统通知')
 
 // 页面停留编辑且长时间没有业务请求时，也按最近的操作持续为登录会话续期。
 useSessionRenewal()
 
-/** 刷新待审核课程通知，窗口重新聚焦时同步最新提交，便于及时处理审核。 */
-function refreshPending() {
-  void notifications.refreshPending()
+/** 进入管理台和窗口重新聚焦时同步收件箱。 */
+function refreshNotifications() {
+  void notifications.refresh()
 }
 
+let disconnect: (() => void) | undefined
 onMounted(() => {
-  refreshPending()
-  window.addEventListener('focus', refreshPending)
+  refreshNotifications()
+  disconnect = connectInbox(getToken, () => void notifications.refresh(undefined, true))
+  window.addEventListener('focus', refreshNotifications)
 })
 
 onUnmounted(() => {
-  window.removeEventListener('focus', refreshPending)
+  window.removeEventListener('focus', refreshNotifications)
+  disconnect?.()
+  notifications.reset()
 })
 const notificationsOpen = ref(false)
 const mobileOpen = ref(false)
@@ -155,11 +162,13 @@ async function logout() {
                      @edit-profile="profileDialog?.show()"
                      @change-password="passwordDialog?.show()"/>
         <button type="button" class="bell" :class="{ active: notificationsOpen }"
-                :aria-label="notifications.unread ? `系统通知，${notifications.unread} 条未读` : '系统通知'"
-                aria-haspopup="dialog" :aria-expanded="notificationsOpen" title="系统通知"
+                :aria-label="bellLabel" :title="bellLabel"
+                aria-haspopup="dialog" :aria-expanded="notificationsOpen"
                 @click="notificationsOpen = true">
           <Bell :size="17"/>
-          <i v-if="notifications.unread > 0"/>
+          <span v-if="notifications.unread > 0" class="bell-count" aria-hidden="true">
+            {{ notifications.unread > 99 ? '99+' : notifications.unread }}
+          </span>
         </button>
         <button type="button" aria-label="退出登录" title="退出登录" @click="logout">
           <LogOut :size="17"/>

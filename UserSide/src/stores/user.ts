@@ -6,6 +6,8 @@ export const useUserStore = defineStore('user', {
         // 页面刷新后只能从当前会话恢复令牌状态，角色和权限仍需由用户信息接口提供。
         authenticated: !!getToken(),
         username: '',
+        unread: 0,
+        inboxRevision: 0,
         roles: [] as string[],
         permissions: [] as string[],
     }),

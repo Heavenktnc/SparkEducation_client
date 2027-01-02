@@ -39,7 +39,7 @@ const http = axios.create({baseURL: apiPrefix, timeout: timeoutMs})
  * @param config 请求配置，接口路径相对于网关的统一前缀。
  * @param silent 是否关闭全局错误提示。
  */
-export async function request<T>(config: AxiosRequestConfig, silent = false): Promise<T> {
+export async function request<T>(config: AxiosRequestConfig, silent = false, renew = true): Promise<T> {
     // 登录无需旧令牌。记录本次发送的令牌，防止迟到的 401 清除刚建立的新会话。
     const token = config.url === '/admin/login' ? null : getToken()
     // 会话检查由路由守卫负责清理并展示失败原因，避免全页跳转丢失提示。
@@ -57,7 +57,7 @@ export async function request<T>(config: AxiosRequestConfig, silent = false): Pr
         }
         if (result.code !== 200) throw new Error(result.message || '接口响应异常')
         // 仅当本次请求携带的令牌仍是当前令牌时才保存续签结果，避免迟到的响应覆盖新令牌或退出后的空状态。
-        if (token && !RENEWAL_EXCLUDED.has(config.url ?? '')) {
+        if (renew && token && !RENEWAL_EXCLUDED.has(config.url ?? '')) {
             const renewed = readRenewedToken(responseHeaders)
             if (renewed && getToken() === token) {
                 setToken(renewed)
